@@ -324,6 +324,22 @@ input[type=date].inp,input[type=month].inp{min-width:0;appearance:none;-webkit-a
   #view.solo > *{max-width:760px}
   #toast{bottom:32px;left:calc(50% + 118px)}
 }
+/* dải tháng */
+.mstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;margin:0 -2px;scrollbar-width:none;scroll-behavior:smooth}
+.mstrip::-webkit-scrollbar{display:none}
+.mstrip:empty{display:none}
+.mchip{flex:none;width:68px;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:16px;padding:8px 6px 8px;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.mchip .mbar{height:30px;width:16px;display:flex;align-items:flex-end;margin-bottom:4px}
+.mchip .mbar i{display:block;width:100%;border-radius:5px;background:var(--accent);opacity:.35;min-height:3px}
+.mchip b{font-size:14px;line-height:1.2}
+.mchip small{font-size:11.5px;color:var(--muted);line-height:1.2;white-space:nowrap}
+.mchip.now::after{content:"Nay";position:absolute;top:5px;right:6px;font-size:9.5px;font-weight:700;color:var(--accent)}
+.mchip.future{opacity:.6}
+.mchip[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.mchip[aria-selected="true"] small,.mchip[aria-selected="true"].now::after{color:var(--accent-ink);opacity:.85}
+.mchip[aria-selected="true"] .mbar i{background:var(--accent-ink);opacity:.9}
+.myear{flex:none;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.05em}
+@media (min-width:900px){.mstrip{padding-top:0}.mchip{width:74px}}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion: reduce){#toast,.switch,.switch::after{transition:none}}
@@ -343,7 +359,7 @@ input[type=date].inp,input[type=month].inp{min-width:0;appearance:none;-webkit-a
   </div>
 </header>
 
-<main><div class="wrap" id="view"></div></main>
+<main><div class="wrap"><div class="mstrip" id="mStrip" role="tablist" aria-label="Chọn tháng"></div></div><div class="wrap" id="view"></div></main>
 
 <nav class="tabs" aria-label="Mục chính">
   <div class="wrap">
@@ -395,7 +411,8 @@ const usd = n => '$' + (n === 0 ? '0' : n < 0.01 ? n.toFixed(5) : n < 1 ? n.toFi
 const fmtDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${Number(d)}/${Number(m)}`; };
 const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 const lastDay = m => { const [y, mo] = m.split('-').map(Number); return new Date(y, mo, 0).getDate(); };
-const defaultDate = m => m === curMonth() ? todayISO() : `${m}-01`;
+/** Ngày mặc định khi thêm khoản vào tháng m: hôm nay nếu là tháng này, còn không thì cùng ngày đó trong tháng m */
+const defaultDate = m => m === curMonth() ? todayISO() : `${m}-${pad(Math.min(new Date().getDate(), lastDay(m)))}`;
 
 /** Đọc số tiền kiểu Việt: 250k, 1tr5, 1.5tr, 250.000, 250 (=250k) */
 function parseMoney(str) {
@@ -607,6 +624,7 @@ function render() {
   $('#pTitle').textContent = TITLES[UI.tab];
   const parent = PARENT[UI.tab] || UI.tab;
   $$('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === parent ? 'page' : 'false'));
+  renderStrip(usesMonth && !PARENT[UI.tab]);
   const v = $('#view');
   v.classList.toggle('solo', !!PARENT[UI.tab]);
   ({ summary:renderSummary, expenses:renderExpenses, ledger:renderLedger, ai:renderAI, cost:renderCost, settings:renderSettings })[UI.tab](v);
@@ -618,6 +636,45 @@ function render() {
 const NO_MONTH = new Set(['cost', 'settings']);
 const PARENT = { ai:'expenses', cost:'settings' };
 const TITLES = { summary:'Tổng kết', expenses:'Khoản chi', ledger:'Sổ thu chi', ai:'Đọc từ ảnh chụp', cost:'Chi phí AI', settings:'Cài đặt' };
+/** Dải tháng: 12 tháng gần nhất, mỗi tháng một cột nhỏ theo tổng tiền */
+const shortMoney = n => !n ? '–' : n >= 1e6 ? (Math.round(n / 1e5) / 10).toString().replace('.', ',') + 'tr' : Math.round(n / 1e3) + 'k';
+function stripValue(m) {
+  if (UI.tab !== 'ledger') {
+    // trước tháng đầu tiên có dữ liệu thì không tính khoản định kỳ, để dải tháng không toàn số giống nhau
+    const first = [...S.expenses.map(e => e.month), ...Object.keys(S.months).filter(k => Object.keys(S.months[k].rec || {}).length || S.months[k].paid)].sort()[0];
+    if (!first || m < first) return 0;
+    return computeMonth(m).total;
+  }
+  if (LG.monthChi && m in LG.monthChi) return LG.monthChi[m];
+  if (!L.neonUrl) return lgLocal.items.filter(x => x.type !== 'thu' && x.date.slice(0, 7) === m).reduce((a, x) => a + x.amount, 0);
+  return null;   // tháng chưa tải từ Neon
+}
+function renderStrip(show) {
+  const el = $('#mStrip');
+  if (!show) { el.innerHTML = ''; return; }
+  const cur = curMonth();
+  let start = addMonth(cur, -11), end = addMonth(cur, 1);
+  if (UI.month < start) start = UI.month;
+  if (UI.month > end) end = UI.month;
+  const months = [];
+  for (let m = start, i = 0; m <= end && i < 40; m = addMonth(m, 1), i++) months.push(m);
+  const vals = months.map(stripValue);
+  const max = Math.max(1, ...vals.filter(v => v));
+  const has = dataMonths();
+  const curY = cur.slice(0, 4);
+  el.innerHTML = months.map((m, i) => {
+    const [y, mo] = m.split('-');
+    const v = vals[i];
+    const yearMark = (i === 0 || mo === '01') && y !== curY ? `<span class="myear">${y}</span>` : (mo === '01' && i ? `<span class="myear">${y}</span>` : '');
+    const h = v ? Math.max(8, Math.round(v / max * 100)) : 0;
+    const sub = v === null ? (has.has(m) ? 'có dữ liệu' : '–') : shortMoney(v);
+    return `${yearMark}<button class="mchip ${m === cur ? 'now' : ''} ${m > cur ? 'future' : ''}" role="tab" data-sm="${m}" aria-selected="${m === UI.month}" aria-label="${monthLabel(m)}${v ? ', ' + vnd(v) : ''}">
+      <span class="mbar">${h ? `<i style="height:${h}%"></i>` : ''}</span><b>Th ${Number(mo)}</b><small>${sub}</small></button>`;
+  }).join('');
+  $$('[data-sm]', el).forEach(b => b.onclick = () => setMonth(b.dataset.sm));
+  const sel = $('[aria-selected="true"]', el);
+  if (sel) { const prev = el.style.scrollBehavior; el.style.scrollBehavior = 'auto'; el.scrollLeft = sel.offsetLeft - el.clientWidth / 2 + sel.offsetWidth / 2; el.style.scrollBehavior = prev; }
+}
 function setMonth(m) { if (m === UI.month) return; UI.month = m; render(); }
 function go(tab) { UI.tab = tab; render(); window.scrollTo(0, 0); }
 
@@ -941,7 +998,7 @@ function editExpense(id) {
     ${fieldBox('Ai trả', payerSelect('payer', payer, pool))}
     <div class="grid2">
       <label class="f"><span>Tính vào tháng</span>${monthSelect('name="month"', m)}</label>
-      <label class="f"><span>Ngày trả</span><input class="inp" type="date" name="date" value="${esc(e ? e.date : todayISO())}"></label>
+      <label class="f"><span>Ngày trả</span><input class="inp" type="date" name="date" value="${esc(e ? e.date : defaultDate(m))}"></label>
     </div>
     <div class="f"><span style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Chia đều cho</span>
       <div class="chips">${pool.map(x => `<button type="button" class="chip" data-part="${x.id}" aria-pressed="${parts.has(x.id)}">${avEl(x, 'sm')}${esc(x.name)}</button>`).join('')}</div>
@@ -955,7 +1012,7 @@ function editExpense(id) {
         if (!f.payer.value) { toast('Chọn người trả'); return false; }
         if (!sel.length) { toast('Chọn ít nhất một người để chia'); return false; }
         const month = /^\d{4}-\d{2}$/.test(f.month.value) ? f.month.value : m;
-        const date = f.date.value || todayISO();
+        const date = f.date.value || defaultDate(month);
         const obj = { desc:f.desc.value.trim() || 'Khoản chi', amount, payerId:f.payer.value, date, month, participants:sel };
         if (e) Object.assign(e, obj);
         else S.expenses.push({ id:uid(), source:'manual', ...obj });
@@ -967,6 +1024,9 @@ function editExpense(id) {
     ],
     d => {
       $$('[data-part]', d).forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'));
+      // đổi "Tính vào tháng" thì ngày trả nhảy theo, nếu ngày đang nằm ngoài tháng đó
+      const mSel = d.querySelector('[name=month]'), dIn = d.querySelector('[name=date]');
+      mSel.addEventListener('change', () => { if (!dIn.value.startsWith(mSel.value)) dIn.value = defaultDate(mSel.value); });
       if (!e) setTimeout(() => d.querySelector('[name=desc]').focus(), 50);
     });
 }
@@ -1452,6 +1512,7 @@ async function lgLoad(month) {
       const rows = await sql.query(`select ${LQ_COLS} from so_thu_chi where ngay >= $1::date and ngay < $2::date order by ngay desc, created_at desc`, [from, to]);
       const learn = await sql.query('select tu_khoa, danh_muc from so_thu_chi_hoc');
       LG.items = rows.map(fromRow);
+      (LG.monthChi ||= {})[month] = LG.items.filter(x => x.type !== 'thu').reduce((a, x) => a + x.amount, 0);
       LG.learned = Object.fromEntries(learn.map(r => [r.tu_khoa, r.danh_muc]));
     } else {
       LG.items = lgLocal.items.filter(x => x.date.slice(0, 7) === month)
@@ -1459,6 +1520,7 @@ async function lgLoad(month) {
       LG.learned = lgLocal.learned;
     }
     LG.loaded = month;
+    if (UI.tab === 'ledger') renderStrip(true);
   } catch (e) { LG.err = errText(e); LG.loaded = month; }
   finally { LG.loading = false; }
 }
@@ -1588,6 +1650,7 @@ function renderLedger(v) {
     const box = $('#lgPrev');
     if (!P || !inp.value.trim()) { box.innerHTML = ''; return; }
     const r = P.parseMessage(inp.value, { today:todayISO(), learned:LG.learned });
+    if (!r.dateFound && UI.month !== curMonth()) for (const x of r.items) x.date = defaultDate(UI.month);
     box.innerHTML = r.items.length ? r.items.map(x => { const c = lgCat(x.cat); return `
       <div class="qitem"><span class="ico" style="background:var(--surface)">${c.icon}</span>
         <span class="ellipsis">${esc(x.note || c.name)} · ${esc(c.name)} · ${esc(dayLabel(x.date))}</span><b class="${x.type === 'thu' ? 'pos' : ''}">${signed(x)}</b></div>`; }).join('')
@@ -1599,6 +1662,7 @@ function renderLedger(v) {
     if (!P) return;
     const r = P.parseMessage(inp.value, { today:todayISO(), learned:LG.learned });
     if (!r.items.length) { toast('Chưa thấy số tiền'); inp.focus(); return; }
+    if (!r.dateFound && UI.month !== curMonth()) for (const x of r.items) x.date = defaultDate(UI.month);
     const list = r.items.map(x => ({ id:uid(), date:x.date, type:x.type, amount:x.amount, cat:x.cat, note:x.note, source:'app' }));
     LG.draft = '';
     const goMonth = list[0].date.slice(0, 7);
