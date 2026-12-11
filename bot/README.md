@@ -16,7 +16,7 @@ Bot:  ✅ Đã ghi
 - Ngày: `hôm qua`, `thứ 2`, `5/12`, `ngày 3`
 - Lệnh: `/baocao` (tháng này), `/baocao 11` (tháng 11), `/homnay`, `/xoa` (xoá khoản vừa ghi)
 - Bấm **Đổi mục** để sửa danh mục. Bot nhớ lại cho lần sau, app cũng dùng chung trí nhớ này.
-- 21:00 mỗi tối, nếu hôm đó chưa ghi gì, bot nhắn nhắc (tắt bằng `REMIND = "0"` trong `wrangler.toml`).
+- Nhắc ghi sổ lúc **12h, 18h, 22h**: mỗi mốc chỉ nhắc nếu từ mốc trước tới giờ chưa ghi khoản nào (ghi bằng app hay bot đều tính). Có nút *Hôm nay không chi thêm* để tắt nhắc cho hết ngày. Đổi giờ bằng `REMIND_HOURS` trong `wrangler.toml`, tắt hẳn bằng `REMIND = "0"`.
 
 Bot đọc tin bằng bộ luật trong `sotc/parse.js` (miễn phí, dùng chung với app). Câu nào đọc không chắc thì hỏi **Gemini** nếu bạn có đặt key. Gemini lỗi hoặc hết lượt thì bot vẫn ghi theo bộ luật.
 

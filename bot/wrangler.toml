@@ -4,14 +4,16 @@ compatibility_date = "2025-10-01"
 # Giữ các biến đặt trên dashboard Cloudflare (vd: ALLOWED_CHAT_IDS) khi deploy lại
 keep_vars = true
 
-# Nhắc ghi sổ lúc 21:00 giờ Việt Nam (14:00 UTC) nếu hôm đó chưa ghi gì
+# Chạy mỗi giờ; bot chỉ nhắn vào các giờ trong REMIND_HOURS (giờ Việt Nam)
 [triggers]
-crons = ["0 14 * * *"]
+crons = ["0 * * * *"]
 
 [vars]
 # Model Gemini dùng khi câu khó đọc. "gemini-flash-lite-latest" luôn trỏ tới bản Flash-Lite mới nhất.
 GEMINI_MODEL = "gemini-flash-lite-latest"
-# Đặt "0" để tắt tin nhắc buổi tối
+# Giờ nhắc ghi sổ (giờ Việt Nam), cách nhau dấu phẩy. Mỗi mốc chỉ nhắc nếu từ mốc trước tới giờ chưa ghi gì.
+REMIND_HOURS = "12,18,22"
+# Đặt "0" để tắt hẳn tin nhắc
 REMIND = "1"
 
 # ALLOWED_CHAT_IDS (Chat ID được phép dùng bot, cách nhau dấu phẩy) đặt trên dashboard

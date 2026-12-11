@@ -12,6 +12,7 @@ const Q_CREATE = [
      nguon text not null default 'app', created_at timestamptz not null default now(), updated_at timestamptz not null default now())`,
   'create index if not exists so_thu_chi_ngay on so_thu_chi (ngay)',
   'create table if not exists so_thu_chi_hoc (tu_khoa text primary key, danh_muc text not null, updated_at timestamptz not null default now())',
+  'create table if not exists so_thu_chi_nhac (ngay date primary key, created_at timestamptz not null default now())',
 ];
 const COLS = `id, to_char(ngay, 'YYYY-MM-DD') as ngay, loai, so_tien, danh_muc, ghi_chu, nguon`;
 let ready = false;
@@ -138,7 +139,7 @@ async function todayList(sql, today) {
   const chi = rows.filter(x => x.type !== 'thu').reduce((a, x) => a + x.amount, 0);
   return `📅 <b>Hôm nay</b>\n${rows.map(x => `${catById(x.cat).icon} ${signed(x)} · ${H(x.note || catById(x.cat).name)}`).join('\n')}\n\nTổng chi: <b>${vnd(chi)}</b>`;
 }
-const HELP = chatId => `👋 Nhắn cho mình như ghi chú, mình tự ghi vào sổ thu chi:
+const HELP = (chatId, env) => `👋 Nhắn cho mình như ghi chú, mình tự ghi vào sổ thu chi:
 • <i>cà phê 30k</i>
 • <i>hôm qua đổ xăng 80k với ăn trưa 45k</i>
 • <i>nhận lương 15tr</i>
@@ -147,6 +148,8 @@ Lệnh:
 /baocao — tổng kết tháng này (<i>/baocao 11</i> cho tháng 11)
 /homnay — các khoản hôm nay
 /xoa — xoá khoản vừa ghi
+
+Mình nhắc lúc ${remindHours(env).map(h => h + 'h').join(', ')} nếu từ mốc trước tới giờ bạn chưa ghi gì.
 
 Ghi nhầm số tiền? Nhắn <i>nhầm, 67k</i> (hoặc <i>sửa lại 67k</i>) là mình sửa khoản vừa ghi.
 Ghi sai danh mục thì bấm <b>Đổi mục</b>, lần sau mình nhớ.
@@ -166,7 +169,7 @@ async function onMessage(env, msg) {
   const cmd = text.match(/^\/(\w+)(?:@\w+)?\s*(.*)$/s);
   if (cmd) {
     const [, c, arg] = cmd;
-    if (c === 'start' || c === 'help' || c === 'huongdan') return send(env, chatId, HELP(chatId));
+    if (c === 'start' || c === 'help' || c === 'huongdan') return send(env, chatId, HELP(chatId, env));
     if (c === 'homnay') return send(env, chatId, await todayList(sql, today));
     if (c === 'baocao') {
       let month = today.slice(0, 7);
@@ -251,6 +254,11 @@ async function onCallback(env, q) {
   const sql = await db(env);
   const today = vnToday();
   const [act, id, cat] = String(q.data || '').split(':');
+  if (act === 'q') {   // "Hôm nay không chi thêm": tắt nhắc cho hết ngày
+    await sql.query('insert into so_thu_chi_nhac (ngay) values ($1::date) on conflict do nothing', [id]);
+    await tg(env, 'editMessageText', { chat_id:chatId, message_id:q.message.message_id, text:'👍 Ok, hôm nay mình không nhắc nữa.' });
+    return tg(env, 'answerCallbackQuery', { callback_query_id:q.id, text:'Đã tắt nhắc hôm nay' });
+  }
   const edit = (text, reply_markup) => tg(env, 'editMessageText', { chat_id:chatId, message_id:q.message.message_id, text, parse_mode:'HTML', reply_markup });
   const rows = (await sql.query(`select ${COLS} from so_thu_chi where id = $1`, [id])).map(rowItem);
   const item = rows[0];
@@ -276,14 +284,30 @@ async function onCallback(env, q) {
   return tg(env, 'answerCallbackQuery', { callback_query_id:q.id, text:note });
 }
 
-/* ---------- Nhắc ghi sổ mỗi tối ---------- */
-async function remind(env) {
-  if (env.REMIND === '0') return;
+/* ---------- Nhắc ghi sổ: 12h, 18h, 22h (đổi bằng biến REMIND_HOURS) ----------
+   Cron chạy mỗi giờ; chỉ giờ nằm trong REMIND_HOURS mới làm việc.
+   Mỗi mốc xét từ mốc trước tới giờ (mốc đầu: từ 0h). Có ghi gì (app hay bot) thì không nhắc. */
+const remindHours = env => [...new Set(String(env.REMIND_HOURS || '12,18,22').split(/[\s,]+/).map(Number).filter(h => Number.isInteger(h) && h >= 0 && h < 24))].sort((a, b) => a - b);
+async function remind(env, now = Date.now()) {
+  if (env.REMIND === '0' || !allowed(env).length) return;
+  const hours = remindHours(env);
+  const h = new Date(now + 7 * 3600e3).getUTCHours();
+  if (!hours.includes(h)) return;
   const sql = await db(env);
-  const today = vnToday();
-  const r = await sql.query('select count(*)::int as n from so_thu_chi where ngay = $1::date', [today]);
+  const today = vnToday(now);
+  const off = await sql.query('select 1 from so_thu_chi_nhac where ngay = $1::date', [today]);
+  if (off.length) return;   // hôm nay đã bấm "Hôm nay không chi thêm"
+  const fromH = hours[hours.indexOf(h) - 1] ?? 0;
+  const from = new Date(Date.parse(today + 'T00:00:00Z') + (fromH - 7) * 3600e3).toISOString();
+  const r = await sql.query('select count(*)::int as n from so_thu_chi where created_at >= $1::timestamptz', [from]);
   if (r[0].n) return;
-  for (const id of allowed(env)) await send(env, id, '🌙 Hôm nay chưa ghi khoản nào. Có chi gì không? Nhắn như: <i>cơm trưa 40k</i>');
+  const t = (await sql.query(`select count(*)::int as n, coalesce(sum(so_tien) filter (where loai <> 'thu'), 0)::bigint as chi from so_thu_chi where ngay = $1::date`, [today]))[0];
+  const eg = h < 15 ? 'cơm trưa 40k' : h < 20 ? 'ăn tối 60k' : 'cà phê 30k';
+  const text = (fromH === 0 ? `🍱 ${h}h rồi, từ sáng tới giờ chưa ghi khoản nào.` : `🔔 Từ ${fromH}h tới giờ chưa ghi khoản nào.`)
+    + (t.n ? ` Hôm nay đã ghi ${t.n} khoản, chi ${vnd(Number(t.chi))}.` : '')
+    + `\nCó chi gì không? Nhắn như: <i>${eg}</i>`;
+  const markup = { inline_keyboard:[[{ text:'👍 Hôm nay không chi thêm', callback_data:`q:${today}` }]] };
+  for (const id of allowed(env)) await send(env, id, text, markup);
 }
 
 export default {
@@ -313,5 +337,5 @@ export default {
     }
     return new Response('Bot sổ thu chi đang chạy.', { headers:{ 'content-type':'text/plain; charset=utf-8' } });
   },
-  async scheduled(event, env, ctx) { ctx.waitUntil(remind(env)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(remind(env, event.scheduledTime || Date.now())); },
 };
