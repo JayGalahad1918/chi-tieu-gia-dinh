@@ -4,34 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chi tiêu nhà</title>
-<meta name="theme-color" content="#F4F6FA">
+<meta name="theme-color" content="#F1F5F9">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F4F6FA; --surface:#FFFFFF; --surface-2:#EEF1F7; --ink:#1F2937; --muted:#6B7280;
-  --line:#E5E8EF; --accent:#4C6FFF; --accent-soft:#E9EDFF; --accent-ink:#FFFFFF;
-  --pos:#0F9A63; --pos-soft:#E2F6EC; --neg:#E5484D; --neg-soft:#FDECEC; --warn:#B45309; --warn-soft:#FEF3E2;
-  --focus:#4C6FFF; --shadow:0 2px 12px rgba(31,41,55,.06);
-  --r-lg:24px; --r-md:18px; --r-sm:12px;
+  --bg:#F1F5F9; --surface:#FFFFFF; --surface-2:#F8FAFC; --ink:#0F172A; --ink-2:#334155; --muted:#64748B;
+  --line:#E2E8F0; --accent:#059669; --accent-soft:#ECFDF5; --accent-ink:#FFFFFF;
+  --pos:#059669; --pos-soft:#ECFDF5; --neg:#E11D48; --neg-soft:#FFF1F2; --warn:#B45309; --warn-soft:#FFFBEB;
+  --focus:#10B981; --shadow:0 1px 2px rgba(15,23,42,.05);
+  --r-lg:16px; --r-md:14px; --r-sm:10px;
   color-scheme:light;
 }
 :root[data-theme="dark"]{
-  --bg:#14171F; --surface:#1C2029; --surface-2:#262B36; --ink:#ECEFF4; --muted:#9AA3B2;
-  --line:#2D3341; --accent:#8096FF; --accent-soft:#252C4A; --accent-ink:#0E1430;
-  --pos:#4CD39A; --pos-soft:#18332A; --neg:#FF7E82; --neg-soft:#3A2226; --warn:#F5B84B; --warn-soft:#3A2E1A;
-  --focus:#8096FF; --shadow:none; color-scheme:dark;
+  --bg:#070B14; --surface:#0F172A; --surface-2:#151F32; --ink:#F1F5F9; --ink-2:#E2E8F0; --muted:#94A3B8;
+  --line:#1E293B; --accent:#10B981; --accent-soft:rgba(16,185,129,.12); --accent-ink:#04120C;
+  --pos:#34D399; --pos-soft:rgba(16,185,129,.12); --neg:#FB7185; --neg-soft:rgba(244,63,94,.12); --warn:#FBBF24; --warn-soft:rgba(245,158,11,.12);
+  --focus:#10B981; --shadow:none; color-scheme:dark;
 }
 @media (prefers-color-scheme: dark){
   :root[data-theme="auto"]{
-    --bg:#14171F; --surface:#1C2029; --surface-2:#262B36; --ink:#ECEFF4; --muted:#9AA3B2;
-    --line:#2D3341; --accent:#8096FF; --accent-soft:#252C4A; --accent-ink:#0E1430;
-    --pos:#4CD39A; --pos-soft:#18332A; --neg:#FF7E82; --neg-soft:#3A2226; --warn:#F5B84B; --warn-soft:#3A2E1A;
-    --focus:#8096FF; --shadow:none; color-scheme:dark;
+    --bg:#070B14; --surface:#0F172A; --surface-2:#151F32; --ink:#F1F5F9; --ink-2:#E2E8F0; --muted:#94A3B8;
+    --line:#1E293B; --accent:#10B981; --accent-soft:rgba(16,185,129,.12); --accent-ink:#04120C;
+    --pos:#34D399; --pos-soft:rgba(16,185,129,.12); --neg:#FB7185; --neg-soft:rgba(244,63,94,.12); --warn:#FBBF24; --warn-soft:rgba(245,158,11,.12);
+    --focus:#10B981; --shadow:none; color-scheme:dark;
   }
 }
 *{box-sizing:border-box}
@@ -39,7 +39,7 @@
 html,body{margin:0}
 body{
   background:var(--bg); color:var(--ink);
-  font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
   font-variant-numeric:tabular-nums;
   padding-bottom:calc(84px + env(safe-area-inset-bottom));
@@ -78,9 +78,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* bottom nav */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);box-shadow:0 -4px 20px rgba(31,41,55,.06);padding-bottom:env(safe-area-inset-bottom)}
 .tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px}
-.tab{border:0;background:none;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;white-space:nowrap;color:var(--muted);cursor:pointer;border-radius:16px}
-.tab svg{width:22px;height:22px}
-.tab[aria-current="page"]{color:var(--accent);font-weight:700;background:var(--accent-soft)}
+.tabs .tab{border:0;background:none;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;white-space:nowrap;color:var(--muted);cursor:pointer;border-radius:16px}
+.tabs .tab svg{width:22px;height:22px}
+.tabs .tab[aria-current="page"]{color:var(--accent);font-weight:700;background:var(--accent-soft)}
 
 main{padding:8px 0 24px}
 h2{font-size:17px;margin:26px 0 10px;font-weight:700;letter-spacing:-.01em}
@@ -298,59 +298,232 @@ input[type=date].inp,input[type=month].inp{min-width:0;appearance:none;-webkit-a
 .rrow.off{opacity:.5}
 .rrow.off b{text-decoration:line-through}
 .rrow .switch{margin-left:4px}
-@media (min-width:900px){
-  body{padding-bottom:24px;padding-left:236px}
-  .wrap{max-width:1160px;padding:0 32px}
-  .top .wrap{height:76px}
-  .top .logo{display:none}
-  .bname{display:none}
-  .ptitle{display:inline;font-size:24px;letter-spacing:-.02em}
-  .tabs{right:auto;top:0;width:236px;box-shadow:none;border-right:1px solid var(--line);padding:18px 14px}
-  .tabs .wrap{display:flex;flex-direction:column;gap:4px;padding:0;max-width:none}
-  .side-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em;padding:6px 10px 22px}
-  .side-brand img{width:32px;height:32px;border-radius:10px;display:block}
-  .side-brand .syncdot{border-color:var(--surface)}
-  .tab{flex-direction:row;gap:12px;font-size:15px;padding:11px 14px;border-radius:14px}
-  .tab svg{width:21px;height:21px}
-  .tab:hover{background:var(--surface-2)}
-  .tab[aria-current="page"]:hover{background:var(--accent-soft)}
-  .cols{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start}
-  .cols > .col + .col > h2:first-child,.cols > .col + .col > .dhead:first-child{margin-top:4px}
-  #view.solo > *{max-width:760px}
-  #toast{bottom:32px;left:calc(50% + 118px)}
-}
-/* dải tháng */
-.mstrip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;margin:0 -2px;scrollbar-width:none;scroll-behavior:smooth}
-.mstrip::-webkit-scrollbar{display:none}
-.mstrip:empty{display:none}
-.mchip{flex:none;width:68px;border:0;background:var(--surface);box-shadow:var(--shadow);border-radius:16px;padding:8px 6px 8px;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
-.mchip .mbar{height:30px;width:16px;display:flex;align-items:flex-end;margin-bottom:4px}
-.mchip .mbar i{display:block;width:100%;border-radius:5px;background:var(--accent);opacity:.35;min-height:3px}
-.mchip b{font-size:14px;line-height:1.2}
-.mchip small{font-size:11.5px;color:var(--muted);line-height:1.2;white-space:nowrap}
-.mchip.now::after{content:"Nay";position:absolute;top:5px;right:6px;font-size:9.5px;font-weight:700;color:var(--accent)}
-.mchip.future{opacity:.6}
-.mchip[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
-.mchip[aria-selected="true"] small,.mchip[aria-selected="true"].now::after{color:var(--accent-ink);opacity:.85}
-.mchip[aria-selected="true"] .mbar i{background:var(--accent-ink);opacity:.9}
-.myear{flex:none;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.05em}
-@media (min-width:900px){.mstrip{padding-top:0}.mchip{width:74px}}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion: reduce){#toast,.switch,.switch::after{transition:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ===== Giao diện "FinTech Bento" (theo bản Gemini): slate + emerald, thẻ viền mảnh ===== */
+body{font-feature-settings:"cv02","cv03","cv04","cv11"}
+.panel,.tile,.mcard,.clist,.xfer,.empty,.share,.stats > div,.rv,.drop{border:1px solid var(--line);box-shadow:var(--shadow)}
+.stats > div:first-child{border-color:transparent}
+.tile,.mcard,.xfer,.share,.clist,.empty{border-radius:var(--r-lg)}
+h2{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-2);margin:22px 0 10px}
+.sub{font-size:13px}
+.btn{border-radius:10px;box-shadow:var(--shadow);border:1px solid var(--line);padding:10px 16px;font-size:14px}
+.btn.primary{border-color:transparent;box-shadow:0 1px 2px rgba(5,150,105,.25)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.soft{border-color:transparent}
+.seg{border-radius:10px;border:1px solid var(--line);padding:3px}
+.seg button{border-radius:8px}
+.iconbtn{border-radius:8px}
+.inp{border-radius:10px;border-width:1px;background:var(--surface-2)}
+.inp:focus{border-color:var(--accent)}
+.chip{border-radius:10px;border-width:1px;padding:6px 12px 6px 6px}
+.chip[aria-pressed="false"]{opacity:.55}
+.pill{border-radius:8px}
+.ico{border-radius:12px}
+.notice{border-radius:var(--r-md)}
+dialog.sheet{border:1px solid var(--line);border-radius:18px 18px 0 0}
+@media (min-width:640px){dialog.sheet{border-radius:18px}}
+dialog.sheet::backdrop{background:rgba(2,6,23,.55);backdrop-filter:blur(2px)}
+.sheet-h{border-bottom:1px solid var(--line);padding:16px 18px 12px;margin-bottom:8px}
+.sheet-h h3{font-size:15px;font-weight:800}
+.sheet-f .btn{border-radius:10px}
+#toast{border-radius:12px;font-size:13px}
+
+/* thanh trên */
+.top{background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{height:56px;gap:10px}
+.brand{margin-right:0;font-size:15px;gap:10px}
+.logo-sq{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#10B981,#0F766E);display:grid;place-items:center;color:#fff;box-shadow:0 2px 6px rgba(16,185,129,.25)}
+.logo-sq svg{width:17px;height:17px}
+.syncdot{border-color:var(--surface)}
+.spacer{flex:1}
+.topnav{display:none}
+.month{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;box-shadow:none;padding:2px}
+.month .iconbtn{background:none;width:30px;height:30px}
+.month .iconbtn:hover{background:var(--surface)}
+.mlabel{font-size:13px;border-radius:8px;min-width:104px}
+.mlabel:hover{background:var(--surface)}
+.today{border-radius:10px;border:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}
+.sqbtn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);display:none;place-items:center;cursor:pointer;color:var(--ink-2)}
+.sqbtn svg{width:17px;height:17px}
+.cta{display:none;padding:8px 14px;font-size:13px;gap:6px}
+.cta svg{width:15px;height:15px}
+.tabs{box-shadow:none;border-top:1px solid var(--line)}
+.tabs .tab[aria-current="page"]{border-radius:12px}
+
+/* dải tháng */
+.mstrip{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 2px;margin:0 -2px;scrollbar-width:none;scroll-behavior:smooth}
+.mstrip::-webkit-scrollbar{display:none}
+.mstrip:empty{display:none}
+.mchip{flex:none;min-width:76px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 10px 8px;cursor:pointer;color:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:1px;position:relative;text-align:left}
+.mchip b{font-size:13px;line-height:1.25}
+.mchip small{font-size:11px;color:var(--muted);line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mchip .mbar{display:block;height:3px;width:100%;background:var(--surface-2);border-radius:99px;margin-top:5px;overflow:hidden}
+.mchip .mbar i{display:block;height:100%;background:var(--accent);border-radius:99px;opacity:.7}
+.mchip.now::after{content:"Nay";position:absolute;top:6px;right:8px;font-size:9.5px;font-weight:800;color:var(--accent)}
+.mchip.future{opacity:.55}
+.mchip[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mchip[aria-selected="true"] small,.mchip[aria-selected="true"].now::after{color:var(--accent-ink);opacity:.85}
+.mchip[aria-selected="true"] .mbar{background:rgba(255,255,255,.25)}
+.mchip[aria-selected="true"] .mbar i{background:var(--accent-ink);opacity:.95}
+.myear{flex:none;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.06em}
+
+/* thẻ ngân hàng (hero) */
+.hero{background:radial-gradient(circle at 88% 18%,rgba(16,185,129,.32) 0%,transparent 48%),radial-gradient(circle at 12% 90%,rgba(6,182,212,.18) 0%,transparent 45%),linear-gradient(135deg,#064E3B 0%,#0F172A 58%,#020617 100%);
+  border:1px solid rgba(16,185,129,.22);border-radius:18px;box-shadow:0 10px 24px -12px rgba(2,44,34,.45);padding:18px 18px 16px}
+.hero::after{right:auto;top:0;left:0;width:100%;height:100%;border-radius:0;pointer-events:none;
+  background-size:22px 22px;background-image:linear-gradient(to right,rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.04) 1px,transparent 1px)}
+.hero > *{position:relative;z-index:1}
+.hero .lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:rgba(167,243,208,.8);opacity:1}
+.hero .total{font-size:30px;margin:4px 0 12px}
+.hero .total small{font-size:14px;font-weight:600;color:rgba(110,231,183,.8);margin-left:3px}
+.hero .avg{position:absolute;top:16px;right:16px;z-index:1;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);font-size:11.5px;font-weight:500;color:#D1FAE5;white-space:nowrap}
+.mpills{display:flex;flex-wrap:wrap;gap:6px}
+.mpill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#E2E8F0;border-radius:999px;padding:3px 10px 3px 3px;font-size:12px;font-weight:600;cursor:pointer}
+.mpill .av{width:20px;height:20px;font-size:10px}
+.mpill[aria-pressed="true"]{background:rgba(251,191,36,.2);border-color:rgba(251,191,36,.45);color:#FDE68A}
+.paidbar{height:10px;padding:2px;background:rgba(255,255,255,.1);gap:3px;margin:14px 0 8px}
+.legend{font-size:11.5px;color:rgba(226,232,240,.9);opacity:1;justify-content:space-between}
+.hero.lg .row3 > div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px}
+
+/* thẻ bento */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:16px;min-width:0}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.ch h2{margin:0;display:flex;align-items:center;gap:8px}
+.ch .hint2{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.hico{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none}
+.hico svg{width:14px;height:14px}
+.hico.em{background:var(--accent-soft);color:var(--accent)}
+.hico.cy{background:rgba(6,182,212,.12);color:#0891B2}
+.hico.vi{background:rgba(139,92,246,.12);color:#7C3AED}
+.hico.am{background:rgba(245,158,11,.12);color:#D97706}
+.count{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.bento{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:12px}
+.bcol{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+.xflist{display:grid;gap:8px}
+.card .xfer{box-shadow:none;background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.card .xfer .av.lg{width:36px;height:36px;font-size:15px}
+.card .xfer .txt b{font-size:15.5px}
+.nets{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.nets .lab{grid-column:1/-1;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.net{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.net .nm{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.net b{display:block;font-size:13.5px;margin-top:2px;white-space:nowrap}
+.donut{display:flex;align-items:center;gap:16px}
+.donut .ring{position:relative;width:128px;height:128px;flex:none}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.donut circle{transition:stroke-width .15s,opacity .15s}
+.donut .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 14px}
+.donut .mid span{font-size:10.5px;color:var(--muted);font-weight:600;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.donut .mid b{font-size:13px;font-weight:800}
+.dleg{flex:1;min-width:0;display:grid;gap:6px}
+.dleg button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;border:0;background:none;color:inherit;padding:5px 6px;border-radius:8px;cursor:default;text-align:left;font-size:12.5px}
+.dleg button:hover,.dleg button.on{background:var(--surface-2)}
+.dleg .sq{width:10px;height:10px;border-radius:3px}
+.dleg .v{font-weight:700;white-space:nowrap}
+.dleg .v small{color:var(--muted);font-weight:600;margin-left:6px}
+.pvs{display:grid;gap:14px}
+.pv .top2{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.pv .top2 .d{margin-left:auto;font-size:12px}
+.pv .bar2{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.pv .tr{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.pv .tr i{display:block;height:100%;border-radius:99px}
+.pv .bar2 b{color:var(--ink);font-weight:700;min-width:84px;text-align:right}
+.legend2{display:flex;gap:12px;font-size:10.5px;font-weight:700;color:var(--muted)}
+.legend2 span{display:inline-flex;align-items:center;gap:5px}
+.legend2 i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.cfoot{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted)}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.mini{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.mini span{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.mini b{font-size:14px;font-weight:800;white-space:nowrap}
+.mini em{font-style:normal;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px}
+.search{position:relative;margin-bottom:10px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted)}
+.search .inp{min-height:38px;padding:7px 12px 7px 34px;font-size:13.5px}
+.dlist{display:grid;gap:12px;min-height:0}
+.dgrp > .gh{display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:0 4px 6px}
+.drow{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;background:none;border-radius:10px;cursor:pointer;color:inherit;text-align:left}
+.drow:hover{background:var(--surface-2)}
+.drow .ico{width:34px;height:34px;border-radius:10px;font-size:16px}
+.drow .cn{font-weight:600;font-size:13.5px;line-height:1.3}
+.drow .cm{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px;line-height:1.3;margin-top:1px}
+.drow b{font-size:13.5px;white-space:nowrap}
+.dtotal{display:flex;justify-content:space-between;padding:10px 8px 2px;border-top:1px solid var(--line);font-weight:800;margin-top:4px}
+.fbadge{font-size:10.5px;padding:2px 8px;border-radius:6px;background:rgba(251,191,36,.2);color:#FDE68A;border:1px solid rgba(251,191,36,.3);font-weight:600;cursor:pointer}
+
+@media (min-width:900px){
+  body{padding-bottom:24px}
+  .wrap{max-width:1440px;padding:0 24px}
+  .top .wrap{height:60px}
+  .tabs{display:none}
+  .topnav{display:flex;gap:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px;margin-left:14px}
+  .topnav .tab{border:0;background:none;padding:6px 12px;border-radius:7px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .topnav .tab:hover{color:var(--ink)}
+  .topnav .tab[aria-current="page"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 2px rgba(15,23,42,.08)}
+  .sqbtn{display:grid}
+  .cta{display:inline-flex}
+  .cols{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start}
+  .cols > .col + .col > h2:first-child,.cols > .col + .col > .dhead:first-child{margin-top:22px}
+  #view.solo > *{max-width:760px}
+  #toast{bottom:24px;left:auto;right:24px;transform:none}
+  .bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .bcol.c3{grid-column:1/-1}
+}
+@media (min-width:1180px){
+  .bento{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bcol.c3{grid-column:auto}
+}
+/* Màn hình đủ cao: Tổng kết vừa một màn, danh sách chi tiết cuộn bên trong */
+@media (min-width:1180px) and (min-height:720px){
+  .bento{height:calc(100vh - 60px - 76px - 24px);min-height:560px}
+  .bcol{height:100%}
+  .bcol .grow-card{flex:1;min-height:0;display:flex;flex-direction:column}
+  .bcol .grow-card .scroller{flex:1;min-height:0;overflow-y:auto;margin-right:-6px;padding-right:6px}
+  .scroller::-webkit-scrollbar{width:5px}
+  .scroller::-webkit-scrollbar-thumb{background:rgba(148,163,184,.35);border-radius:99px}
+}
+
+/* tinh chỉnh sau khi xem thử */
+.mchip .mbar{order:3}
+.mstrip{padding:12px 2px 8px}
+.cols > .col > h2:first-child{margin-top:14px}
+.cols > .col > .dhead:first-child{margin-top:14px}
+.cols > .col > .hero:first-child,.cols > .col > .notice:first-child{margin-top:8px}
+.ch{flex-wrap:wrap}
+.ch h2{white-space:nowrap}
+.pvs{align-content:space-evenly;gap:16px}
+.chip[aria-pressed="false"]{opacity:.7}
+.tile{padding:10px 12px;border-radius:14px;gap:12px}
+.tile .ico{width:40px;height:40px;font-size:19px}
+.list{gap:8px}
+.datehead{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;padding:8px 4px 0}
+@media (min-width:900px){
+  .cols > .col + .col > h2:first-child,.cols > .col + .col > .dhead:first-child{margin-top:14px}
+}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="brand"><span class="logo"><img src="icon.svg" alt=""><span class="syncdot" hidden></span></span><span class="bname">Chi tiêu nhà</span><span class="ptitle" id="pTitle"></span></div>
+    <div class="brand"><span class="logo"><span class="logo-sq" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span><span class="syncdot" hidden></span></span><span class="bname">Chi tiêu nhà</span></div>
+    <nav class="topnav" aria-label="Mục chính">
+      <button class="tab" data-tab="summary">Tổng kết</button>
+      <button class="tab" data-tab="expenses">Khoản chi</button>
+      <button class="tab" data-tab="ledger">Thu chi</button>
+      <button class="tab" data-tab="settings">Cài đặt</button>
+    </nav>
+    <span class="spacer"></span>
     <button class="today" id="mToday" hidden>Về tháng này</button>
     <div class="month" id="monthBox">
       <button class="iconbtn" id="mPrev" aria-label="Tháng trước" title="Tháng trước (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
       <button class="mlabel" id="mLabel" aria-haspopup="dialog" title="Chọn tháng"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <button class="iconbtn" id="mNext" aria-label="Tháng sau" title="Tháng sau (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
+    <button class="sqbtn" id="themeBtn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối"></button>
+    <button class="btn primary cta" id="ctaAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Thêm khoản chi</span></button>
   </div>
 </header>
 
@@ -358,7 +531,6 @@ input[type=date].inp,input[type=month].inp{min-width:0;appearance:none;-webkit-a
 
 <nav class="tabs" aria-label="Mục chính">
   <div class="wrap">
-    <div class="side-brand"><span class="logo"><img src="icon.svg" alt=""><span class="syncdot" hidden></span></span>Chi tiêu nhà</div>
     <button class="tab" data-tab="summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Tổng kết</button>
     <button class="tab" data-tab="expenses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Khoản chi</button>
     <button class="tab" data-tab="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/></svg>Thu chi</button>
@@ -485,7 +657,7 @@ function save() {
   if (L.neonUrl) { editSeq++; L.dirty = true; saveL(); schedulePush(); }
 }
 
-const UI = { sync:'off', syncErr:'', tab:'summary', month:curMonth(), images:[], aiText:'', result:null, lastUsage:null, busy:false, error:'', showKey:false };
+const UI = { sync:'off', syncErr:'', tab:'summary', fm:'', q:'', month:curMonth(), images:[], aiText:'', result:null, lastUsage:null, busy:false, error:'', showKey:false };
 
 const memberById = id => S.members.find(m => m.id === id);
 const activeIn = (x, m) => (!x.from || x.from <= m) && (!x.to || m < x.to);
@@ -605,7 +777,7 @@ function applyTheme() {
   const th = S.settings.theme || 'light';
   document.documentElement.dataset.theme = th;
   const dark = th === 'dark' || (th === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  $('meta[name="theme-color"]').setAttribute('content', dark ? '#14171F' : '#F4F6FA');
+  $('meta[name="theme-color"]').setAttribute('content', dark ? '#070B14' : '#F1F5F9');
 }
 const nameOf = id => { const m = memberById(id); return m ? m.name + (m.to ? ' (đã xoá)' : '') : 'Chưa chọn'; };
 
@@ -616,7 +788,7 @@ function render() {
   $('#monthBox').classList.toggle('away', UI.month !== curMonth());
   $('#mToday').hidden = !usesMonth || UI.month === curMonth();
   $('.top').classList.toggle('away', !$('#mToday').hidden);
-  $('#pTitle').textContent = TITLES[UI.tab];
+  paintHeaderBtns();
   const parent = PARENT[UI.tab] || UI.tab;
   $$('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === parent ? 'page' : 'false'));
   renderStrip(usesMonth && !PARENT[UI.tab]);
@@ -670,6 +842,15 @@ function renderStrip(show) {
   const sel = $('[aria-selected="true"]', el);
   if (sel) { const prev = el.style.scrollBehavior; el.style.scrollBehavior = 'auto'; el.scrollLeft = sel.offsetLeft - el.clientWidth / 2 + sel.offsetWidth / 2; el.style.scrollBehavior = prev; }
 }
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const isDark = () => S.settings.theme === 'dark' || (S.settings.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+function paintHeaderBtns() {
+  $('#themeBtn').innerHTML = isDark() ? SUN : MOON;
+  $('#ctaAdd span').textContent = UI.tab === 'ledger' ? 'Thêm khoản thu chi' : 'Thêm khoản chi';
+}
+$('#themeBtn').addEventListener('click', () => { S.settings.theme = isDark() ? 'light' : 'dark'; save(); applyTheme(); render(); });
+$('#ctaAdd').addEventListener('click', () => UI.tab === 'ledger' ? editLedger(null) : editExpense(null));
 function setMonth(m) { if (m === UI.month) return; UI.month = m; render(); }
 function go(tab) { UI.tab = tab; render(); window.scrollTo(0, 0); }
 
@@ -747,11 +928,27 @@ function monthSelect(attr, value) {
   return `<select class="inp" ${attr}>${out.map(m => `<option value="${m}" ${m === value ? 'selected' : ''}>${monthLabel(m)}${m === curMonth() ? ' (tháng này)' : ''}</option>`).join('')}</select>`;
 }
 
-/* ---------- Tổng kết ---------- */
+/* ---------- Tổng kết (bố cục bento) ---------- */
+/* Nhóm khoản chi chung theo tên, để vẽ biểu đồ cơ cấu. Không cần nhập danh mục. */
+const RGROUPS = [
+  { id:'housing',     label:'Nhà & Quản lý',      color:'#10B981', re:/tien nha|thue nha|thue phong|tien phong|tien tro|quan ly|\bphi\b|chung cu/ },
+  { id:'maintenance', label:'Gửi xe & Sửa chữa',  color:'#8B5CF6', re:/gui xe|\bxe\b|sua |sua$|\bthay\b|xang|bao tri/ },
+  { id:'utilities',   label:'Điện, Nước & Net',   color:'#0EA5E9', re:/dien|nuoc(?! giat| rua)|internet|wifi|\bmang\b|fpt|viettel|vnpt|\bgas\b|binh ga|truyen hinh/ },
+  { id:'groceries',   label:'Đi chợ & Sinh hoạt', color:'#F59E0B', re:/./ },
+];
+const roomGroup = name => RGROUPS.find(g => g.re.test(' ' + fold(name) + ' ')) || RGROUPS[3];
+const SV = {
+  swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/></svg>',
+  pie:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>',
+  bars:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></svg>',
+  rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M16 8H8M16 12H8M13 16H8"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+};
+
 function renderSummary(v) {
   const m = UI.month;
   if (!S.members.length) {
-    v.innerHTML = `<div class="empty"><div class="big">🏠</div><b>Chưa có thành viên</b><div>Thêm những người ở chung, app sẽ chia đều các khoản chi cho mọi người.</div><button class="btn primary" data-go="settings">Thêm thành viên</button></div>`;
+    v.innerHTML = `<div class="empty" style="margin-top:12px"><div class="big">🏠</div><b>Chưa có thành viên</b><div>Thêm những người ở chung, app sẽ chia đều các khoản chi cho mọi người.</div><button class="btn primary" data-go="settings">Thêm thành viên</button></div>`;
     v.querySelector('[data-go]').onclick = () => go('settings');
     return;
   }
@@ -760,85 +957,155 @@ function renderSummary(v) {
   const n = act.length || 1;
   const paidRows = rows.filter(r => r.paid > 0);
   const maxV = Math.max(1, ...rows.map(r => Math.max(r.paid, r.owe)));
-  v.innerHTML = `<div class="cols"><div class="col">
-    <section class="hero">
-      <div class="lbl">Tổng chi ${monthLabel(m).toLowerCase()}</div>
-      <div class="total">${vnd(total)}</div>
-      <div class="foot">
-        <div class="avstack">${act.map(x => avEl(x)).join('')}</div>
-        <div class="per"><b>${vnd(total / n)}</b>mỗi người, chia đều ${n} người</div>
+  if (UI.fm && !act.some(x => x.id === UI.fm)) UI.fm = '';
+
+  // cơ cấu theo nhóm
+  const recs = monthRec(m).filter(r => r.on && r.amount > 0);
+  const exps = S.expenses.filter(e => e.month === m && e.amount > 0);
+  const gsum = {};
+  for (const r of recs) { const g = roomGroup(r.tpl.name); gsum[g.id] = (gsum[g.id] || 0) + r.amount; }
+  for (const e of exps) { const g = roomGroup(e.desc); gsum[g.id] = (gsum[g.id] || 0) + e.amount; }
+  const groups = RGROUPS.filter(g => gsum[g.id]).map(g => ({ ...g, v:gsum[g.id] })).sort((a, b) => b.v - a.v);
+  const R = 48, C = 2 * Math.PI * R;
+  let acc = 0;
+  const arcs = groups.map(g => {
+    const len = g.v / (total || 1) * C, gap = groups.length > 1 ? 2.5 : 0;
+    const el = `<circle data-g="${g.id}" cx="60" cy="60" r="${R}" fill="none" stroke="${g.color}" stroke-width="14" stroke-dasharray="${Math.max(0, len - gap)} ${C}" stroke-dashoffset="${-acc}"></circle>`;
+    acc += len; return el;
+  }).join('');
+  const sumR = recs.reduce((a, r) => a + r.amount, 0), sumE = exps.reduce((a, e) => a + e.amount, 0);
+
+  v.innerHTML = `<div class="bento">
+    <section class="bcol">
+      <div class="hero">
+        <div class="avg">TB ~${vnd(total / n)}/người</div>
+        <div class="lbl">Tổng chi ${monthLabel(m).toLowerCase()}</div>
+        <div class="total">${num(total)}<small>đ</small></div>
+        <div class="mpills">${act.map(x => `<button class="mpill" data-fm="${x.id}" aria-pressed="${UI.fm === x.id}" title="Lọc khoản ${esc(x.name)} đã trả">${avEl(x)}${esc(x.name)}</button>`).join('')}
+          ${UI.fm ? `<button class="fbadge" data-fm="">Đang lọc · bỏ lọc</button>` : ''}</div>
+        ${total ? `<div class="paidbar" role="img" aria-label="Tỷ lệ mỗi người đã chi">${paidRows.map(r => `<span style="width:${(r.paid / total * 100).toFixed(2)}%;background:${esc(r.mem.color)}"></span>`).join('')}</div>
+        <div class="legend">${paidRows.map(r => `<span><span class="dot" style="background:${esc(r.mem.color)}"></span>${esc(r.mem.name)} ${Math.round(r.paid / total * 100)}%</span>`).join('')}</div>` : ''}
       </div>
-      ${total ? `<div class="paidbar" role="img" aria-label="Tỷ lệ mỗi người đã chi">${paidRows.map(r => `<span style="width:${(r.paid / total * 100).toFixed(2)}%;background:${esc(r.mem.color)}"></span>`).join('')}</div>
-      <div class="legend">${paidRows.map(r => `<span><span class="dot" style="background:${esc(r.mem.color)}"></span>${esc(r.mem.name)} đã chi ${Math.round(r.paid / total * 100)}%</span>`).join('')}</div>` : ''}
+
+      <div class="card grow-card">
+        <div class="ch"><h2><span class="hico em">${SV.swap}</span>Ai chuyển cho ai</h2><button class="link small" id="copySum" ${total ? '' : 'disabled'}>Sao chép</button></div>
+        <div class="scroller">
+        ${transfers.length ? `<div class="xflist">${transfers.map(t => `
+          <div class="xfer">
+            ${avEl(t.from, 'lg')}
+            <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            ${avEl(t.to, 'lg')}
+            <div class="txt"><b>${vnd(t.amt)}</b>${esc(t.from.name)} chuyển cho ${esc(t.to.name)}</div>
+          </div>`).join('')}</div>`
+        : `<p class="muted small" style="margin:4px 0">${total ? '🤝 Mọi người đã chi ngang nhau, không ai nợ ai.' : '🌱 Tháng này chưa có khoản chi nào.'}</p>`}
+        </div>
+        <div class="nets"><span class="lab">Vị thế ròng từng người</span>
+          ${rows.map(r => `<div class="net"><div class="nm">${avEl(r.mem, 'xs')}<span class="ellipsis">${esc(r.mem.name)}</span></div>
+            <b class="${r.net > 0 ? 'pos' : r.net < 0 ? 'neg' : 'muted'}">${r.net > 0 ? '+' : r.net < 0 ? '−' : ''}${vnd(Math.abs(r.net))}</b></div>`).join('')}
+        </div>
+      </div>
     </section>
 
-    <h2>Ai chuyển cho ai</h2>
-    ${transfers.length ? `<div class="list">${transfers.map(t => `
-      <div class="xfer">
-        ${avEl(t.from, 'lg')}
-        <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        ${avEl(t.to, 'lg')}
-        <div class="txt"><b>${vnd(t.amt)}</b>${esc(t.from.name)} chuyển cho ${esc(t.to.name)}</div>
-      </div>`).join('')}</div>`
-    : `<div class="empty"><div class="big">${total ? '🤝' : '🌱'}</div>${total ? 'Mọi người đã chi ngang nhau, không ai nợ ai.' : 'Tháng này chưa có khoản chi nào.'}</div>`}
+    <section class="bcol">
+      <div class="card">
+        <div class="ch"><h2><span class="hico cy">${SV.pie}</span>Cơ cấu khoản chi</h2><span class="hint2">Rê hoặc chạm để xem</span></div>
+        ${groups.length ? `<div class="donut">
+          <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--surface-2)" stroke-width="14"></circle>${arcs}</svg>
+            <div class="mid"><span id="dLabel">Tổng chi</span><b id="dValue">${shortMoney(total)}</b></div></div>
+          <div class="dleg">${groups.map(g => `<button type="button" data-g="${g.id}"><span class="sq" style="background:${g.color}"></span><span class="ellipsis">${g.label}</span><span class="v">${shortMoney(g.v)}<small>${Math.round(g.v / total * 100)}%</small></span></button>`).join('')}</div>
+        </div>` : '<p class="muted small" style="margin:0">Chưa có khoản chi.</p>'}
+      </div>
 
-    <h2>Từng người</h2>
-    <div class="list">${rows.map(r => `
-      <div class="mcard">
-        <div class="head">${avEl(r.mem)}<span class="name ellipsis">${esc(r.mem.name)}</span>
-          <span class="pill ${r.net > 0 ? 'pos' : r.net < 0 ? 'neg' : 'zero'}">${r.net > 0 ? 'Nhận lại ' + vnd(r.net) : r.net < 0 ? 'Cần trả ' + vnd(-r.net) : 'Đã đủ'}</span></div>
-        <div class="bars">
-          <div class="bar"><span>Đã chi</span><span class="track"><span class="fill" style="width:${(r.paid / maxV * 100).toFixed(1)}%;background:${esc(r.mem.color)}"></span></span><b>${vnd(r.paid)}</b></div>
-          <div class="bar"><span>Phần chịu</span><span class="track"><span class="fill" style="width:${(r.owe / maxV * 100).toFixed(1)}%;background:var(--muted);opacity:.45"></span></span><b>${vnd(r.owe)}</b></div>
+      <div class="card grow-card">
+        <div class="ch"><h2><span class="hico vi">${SV.bars}</span>Đã chi vs Phần chịu</h2>
+          <div class="legend2"><span><i style="background:var(--accent)"></i>Đã chi</span><span><i style="background:var(--muted);opacity:.4"></i>Phần chịu</span></div></div>
+        <div class="pvs scroller">${rows.map(r => `
+          <div class="pv">
+            <div class="top2">${avEl(r.mem, 'sm')}${esc(r.mem.name)}
+              <span class="d pill ${r.net > 0 ? 'pos' : r.net < 0 ? 'neg' : 'zero'}">${r.net > 0 ? 'Nhận lại ' + vnd(r.net) : r.net < 0 ? 'Cần trả ' + vnd(-r.net) : 'Đã đủ'}</span></div>
+            <div class="bar2"><span class="tr"><i style="width:${(r.paid / maxV * 100).toFixed(1)}%;background:${esc(r.mem.color)}"></i></span><b>${vnd(r.paid)}</b></div>
+            <div class="bar2"><span class="tr"><i style="width:${(r.owe / maxV * 100).toFixed(1)}%;background:var(--muted);opacity:.4"></i></span><b>${vnd(r.owe)}</b></div>
+          </div>`).join('')}
         </div>
-      </div>`).join('')}
-    </div>
+        <div class="cfoot"><span>Chênh lệch = Đã chi − Phần chịu</span><span>${n} người</span></div>
+      </div>
+    </section>
 
-    <div class="btnrow two" style="margin-top:18px">
-      <button class="btn primary" id="copySum" ${total ? '' : 'disabled'}>Sao chép tổng kết</button>
-      <button class="btn" data-go="expenses">Xem khoản chi</button>
-    </div>
-    </div><div class="col">
-    ${detailList(m)}
-    </div></div>`;
-  v.querySelector('[data-go]').onclick = () => go('expenses');
+    <section class="bcol c3">
+      <div class="card grow-card">
+        <div class="ch"><h2><span class="hico am">${SV.rec}</span>Chi tiết khoản chi <span class="count" id="dCount"></span></h2>
+          <div class="seg sm" role="group" aria-label="Xếp theo">${[['payer', 'Người'], ['date', 'Ngày'], ['item', 'Tên khoản']].map(([k, l]) => `<button type="button" data-dsort="${k}" aria-pressed="${detailSortKey() === k}">${l}</button>`).join('')}</div></div>
+        <div class="minis">
+          <div class="mini"><div><span>Định kỳ</span><b>${vnd(sumR)}</b></div><em style="background:var(--accent-soft);color:var(--accent)">${total ? Math.round(sumR / total * 100) : 0}%</em></div>
+          <div class="mini"><div><span>Phát sinh</span><b>${vnd(sumE)}</b></div><em style="background:rgba(6,182,212,.12);color:#0891B2">${total ? Math.round(sumE / total * 100) : 0}%</em></div>
+        </div>
+        <div class="search">${SV.search}<input class="inp" id="dSearch" placeholder="Tìm khoản chi (tiền nhà, điện, đi chợ…)" value="${esc(UI.q || '')}" autocomplete="off"></div>
+        <div class="scroller" id="dScroll"></div>
+      </div>
+    </section>
+  </div>`;
+
+  paintDetail(m);
   $('#copySum').onclick = () => copyText(summaryText(m));
-  $$('.crow[data-exp]', v).forEach(b => b.onclick = () => editExpense(b.dataset.exp));
-  $$('.crow[data-rec]', v).forEach(b => b.onclick = () => editRec(b.dataset.rec));
+  $$('[data-fm]', v).forEach(b => b.onclick = () => { UI.fm = UI.fm === b.dataset.fm ? '' : b.dataset.fm; render(); });
   $$('[data-dsort]', v).forEach(b => b.onclick = () => { S.settings.detailSort = b.dataset.dsort; save(); render(); });
+  $('#dSearch').addEventListener('input', e => { UI.q = e.target.value; paintDetail(m); });
+  // biểu đồ: rê chuột / chạm vào chú thích
+  const lab = $('#dLabel'), val = $('#dValue');
+  const hi = id => {
+    $$('.donut circle[data-g]', v).forEach(c => { c.style.opacity = !id || c.dataset.g === id ? 1 : .3; c.setAttribute('stroke-width', c.dataset.g === id ? 18 : 14); });
+    $$('.dleg [data-g]', v).forEach(b => b.classList.toggle('on', b.dataset.g === id));
+    const g = groups.find(x => x.id === id);
+    if (lab) { lab.textContent = g ? g.label : 'Tổng chi'; val.textContent = shortMoney(g ? g.v : total); }
+  };
+  $$('.dleg [data-g], .donut circle[data-g]', v).forEach(el => {
+    el.addEventListener('mouseenter', () => hi(el.dataset.g));
+    el.addEventListener('mouseleave', () => hi(''));
+    el.addEventListener('click', () => hi($('.dleg button.on', v) && $('.dleg button.on', v).dataset.g === el.dataset.g ? '' : el.dataset.g));
+  });
 }
-function detailList(m) {
+function detailSortKey() { const by = S.settings.detailSort || 'date'; return by === 'name' ? 'payer' : by; }
+
+/** Danh sách chi tiết ở cột phải: lọc theo người (thẻ trên), tìm kiếm, xếp theo Người / Ngày / Tên khoản */
+function paintDetail(m) {
+  const box = $('#dScroll'); if (!box) return;
+  const by = detailSortKey();
   const all = activeMembers(m).length;
-  let by = S.settings.detailSort || 'date';
-  if (by === 'name') by = 'payer';   // "Theo tên" cũ: người dùng hiểu là tên người
+  const q = fold(UI.q || '');
   const az = (a, b) => String(a || '').localeCompare(String(b || ''), 'vi', { sensitivity:'base', numeric:true });
-  const pn = id => (memberById(id) || {}).name || '';
-  const recs = monthRec(m).filter(r => r.on && r.amount > 0).sort((a, b) =>
-    by === 'item' ? az(a.tpl.name, b.tpl.name)
-    : by === 'payer' ? az(pn(a.payerId), pn(b.payerId)) || ((a.day || 99) - (b.day || 99)) || az(a.tpl.name, b.tpl.name)
-    : ((a.day || 99) - (b.day || 99)) || az(a.tpl.name, b.tpl.name));
-  const exps = S.expenses.filter(e => e.month === m && e.amount > 0).sort((a, b) =>
-    by === 'item' ? az(a.desc, b.desc)
-    : by === 'payer' ? az(pn(a.payerId), pn(b.payerId)) || az(a.date, b.date) || az(a.desc, b.desc)
-    : az(a.date, b.date) || az(a.desc, b.desc));
-  if (!recs.length && !exps.length) return '';
-  const split = parts => parts && parts.length && parts.length !== all ? `, chia ${parts.map(nameOf).join(', ')}` : '';
-  const row = (attr, name, amount, payerId, sub) => `
-    <button class="crow" ${attr}>
-      <div class="grow"><div class="cn ellipsis">${esc(name)}</div>
-        <div class="cm"><span class="dot" style="width:7px;height:7px;background:${esc(memberById(payerId) ? memberById(payerId).color : 'var(--line)')}"></span><span class="ellipsis">${esc(nameOf(payerId) + sub)}</span></div></div>
-      <b>${vnd(amount)}</b></button>`;
-  const sumR = recs.reduce((a, r) => a + r.amount, 0), sumE = exps.reduce((a, e) => a + e.amount, 0);
-  return `
-    <div class="dhead"><h2>Chi tiết khoản chi</h2>
-      <div class="seg sm" role="group" aria-label="Xếp theo">${[['payer', 'Người'], ['date', 'Ngày'], ['item', 'Tên khoản']].map(([k, l]) => `<button type="button" data-dsort="${k}" aria-pressed="${by === k}">${l}</button>`).join('')}</div></div>
-    <div class="clist">
-      ${recs.length ? `<div class="cgroup"><span>Định kỳ</span><span>${vnd(sumR)}</span></div>
-        ${recs.map(r => row(`data-rec="${r.tpl.id}"`, r.tpl.name, r.amount, r.payerId, (r.day ? `, ngày ${Math.min(r.day, lastDay(m))}` : '') + split(r.parts))).join('')}` : ''}
-      ${exps.length ? `<div class="cgroup"><span>Phát sinh</span><span>${vnd(sumE)}</span></div>
-        ${exps.map(e => row(`data-exp="${e.id}"`, e.desc || 'Khoản chi', e.amount, e.payerId, (e.date ? `, ${fmtDate(e.date)}` : '') + split(e.participants))).join('')}` : ''}
-      <div class="ctotal"><span>Tổng</span><span>${vnd(sumR + sumE)}</span></div>
-    </div>`;
+  const items = [
+    ...monthRec(m).filter(r => r.on && r.amount > 0).map(r => ({ kind:'rec', id:r.tpl.id, name:r.tpl.name, amount:r.amount, payerId:r.payerId, day:r.day ? Math.min(r.day, lastDay(m)) : null, date:'', parts:r.parts })),
+    ...S.expenses.filter(e => e.month === m && e.amount > 0).map(e => ({ kind:'exp', id:e.id, name:e.desc || 'Khoản chi', amount:e.amount, payerId:e.payerId, day:null, date:e.date || '', parts:e.participants })),
+  ].filter(x => (!UI.fm || x.payerId === UI.fm) && (!q || fold(x.name).includes(q) || fold(nameOf(x.payerId)).includes(q)));
+  const cnt = $('#dCount'); if (cnt) cnt.textContent = items.length;
+  if (!items.length) { box.innerHTML = `<p class="muted small" style="text-align:center;padding:24px 8px">${q || UI.fm ? 'Không có khoản nào khớp.' : 'Tháng này chưa có khoản chi nào.'}</p>`; return; }
+
+  const split = p => p && p.length && p.length !== all ? `, chia ${p.map(nameOf).join(', ')}` : '';
+  const row = x => {
+    const mem = memberById(x.payerId);
+    const when = x.kind === 'rec' ? (x.day ? `định kỳ, ngày ${x.day}` : 'định kỳ') : (x.date ? fmtDate(x.date) : '');
+    return `<button class="drow" data-${x.kind}="${x.id}">${icoEl(x.name)}
+      <div class="grow"><div class="cn ellipsis">${esc(x.name)}</div>
+        <div class="cm"><span class="dot" style="width:7px;height:7px;background:${esc(mem ? mem.color : 'var(--line)')}"></span><span class="ellipsis">${esc(nameOf(x.payerId))}${when ? ' · ' + esc(when) : ''}${esc(split(x.parts))}</span></div></div>
+      <b>${vnd(x.amount)}</b></button>`;
+  };
+  const sumOf = L => L.reduce((a, x) => a + x.amount, 0);
+  const grp = (title, L) => L.length ? `<div class="dgrp"><div class="gh"><span>${esc(title)}</span><span>${vnd(sumOf(L))}</span></div>${L.map(row).join('')}</div>` : '';
+  let html = '';
+  if (by === 'payer') {
+    const ids = [...new Set(items.map(x => x.payerId))].sort((a, b) => az(nameOf(a), nameOf(b)));
+    html = ids.map(id => grp(nameOf(id) + ' trả', items.filter(x => x.payerId === id).sort((a, b) => az(a.date || '0' + (a.day || 99), b.date || '0' + (b.day || 99))))).join('');
+  } else if (by === 'date') {
+    html = grp('Định kỳ', items.filter(x => x.kind === 'rec').sort((a, b) => (a.day || 99) - (b.day || 99) || az(a.name, b.name)));
+    const ds = [...new Set(items.filter(x => x.kind === 'exp').map(x => x.date))].sort();
+    html += ds.map(d => grp(d ? dayLabel(d) : 'Không rõ ngày', items.filter(x => x.kind === 'exp' && x.date === d).sort((a, b) => az(a.name, b.name)))).join('');
+  } else {
+    html = grp('Định kỳ', items.filter(x => x.kind === 'rec').sort((a, b) => az(a.name, b.name)))
+         + grp('Phát sinh', items.filter(x => x.kind === 'exp').sort((a, b) => az(a.name, b.name)));
+  }
+  box.innerHTML = `<div class="dlist">${html}</div><div class="dtotal"><span>Tổng${UI.fm || q ? ' (đang lọc)' : ''}</span><span>${vnd(sumOf(items))}</span></div>`;
+  $$('[data-exp]', box).forEach(b => b.onclick = () => editExpense(b.dataset.exp));
+  $$('[data-rec]', box).forEach(b => b.onclick = () => editRec(b.dataset.rec));
 }
 function summaryText(m) {
   const { total, rows, transfers } = computeMonth(m);
