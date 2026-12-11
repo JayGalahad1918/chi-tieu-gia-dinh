@@ -1,20 +1,22 @@
 name = "so-thu-chi-bot"
 main = "src/index.js"
 compatibility_date = "2025-10-01"
+# Giữ các biến đặt trên dashboard Cloudflare (vd: ALLOWED_CHAT_IDS) khi deploy lại
+keep_vars = true
 
 # Nhắc ghi sổ lúc 21:00 giờ Việt Nam (14:00 UTC) nếu hôm đó chưa ghi gì
 [triggers]
 crons = ["0 14 * * *"]
 
 [vars]
-# Chat ID được phép dùng bot, cách nhau dấu phẩy. Nhắn /start cho bot để biết ID của bạn.
-ALLOWED_CHAT_IDS = ""
 # Model Gemini dùng khi câu khó đọc. "gemini-flash-lite-latest" luôn trỏ tới bản Flash-Lite mới nhất.
 GEMINI_MODEL = "gemini-flash-lite-latest"
 # Đặt "0" để tắt tin nhắc buổi tối
 REMIND = "1"
 
-# Các khoá bí mật KHÔNG để ở đây, đặt bằng lệnh:
+# ALLOWED_CHAT_IDS (Chat ID được phép dùng bot, cách nhau dấu phẩy) đặt trên dashboard
+# hoặc bằng: npx wrangler secret put ALLOWED_CHAT_IDS
+# Các khoá bí mật KHÔNG để ở đây, đặt trên dashboard (Settings → Variables and Secrets) hoặc bằng lệnh:
 #   npx wrangler secret put TELEGRAM_TOKEN
 #   npx wrangler secret put WEBHOOK_SECRET
 #   npx wrangler secret put DATABASE_URL

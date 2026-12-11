@@ -564,6 +564,16 @@ body.lg-mode .hero .lbl{color:rgba(199,210,254,.85)}
 body.lg-mode #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 @media (max-width:600px){.modebtn span{display:none}.modebtn{width:36px;padding:0;justify-content:center}}
 @media (max-width:390px){.top .wrap{gap:6px}.bname{font-size:14px}}
+
+.lgset{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center;cursor:pointer;color:var(--ink-2);flex:none}
+.lgset svg{width:17px;height:17px}
+.lgset[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.steps{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:12px;font-size:14px}
+.steps li{display:flex;gap:10px;align-items:flex-start}
+.steps .num{flex:none;width:24px;height:24px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:12.5px;display:grid;place-items:center}
+.steps code,.panel code{font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+@media (max-width:430px){body.lg-mode .bname{display:none}}
+a.btn{text-decoration:none;color:inherit}
 </style>
 </head>
 <body>
@@ -582,6 +592,7 @@ body.lg-mode #toast{bottom:calc(24px + env(safe-area-inset-bottom))}
       <button class="mlabel" id="mLabel" aria-haspopup="dialog" title="Chọn tháng"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <button class="iconbtn" id="mNext" aria-label="Tháng sau" title="Tháng sau (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
+    <button class="lgset" id="lgSetBtn" hidden title="Cài đặt sổ thu chi" aria-label="Cài đặt sổ thu chi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
     <button class="modebtn" id="modeBtn"></button>
     <button class="sqbtn" id="themeBtn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối"></button>
     <button class="btn primary cta" id="ctaAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Thêm khoản chi</span></button>
@@ -853,16 +864,17 @@ function render() {
   $$('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === parent ? 'page' : 'false'));
   renderStrip(usesMonth && !PARENT[UI.tab]);
   const v = $('#view');
-  v.classList.toggle('solo', !!PARENT[UI.tab]);
-  ({ summary:renderSummary, expenses:renderExpenses, ledger:renderLedger, ai:renderAI, cost:renderCost, settings:renderSettings })[UI.tab](v);
+  v.classList.toggle('solo', !!PARENT[UI.tab] && UI.tab !== 'lgsettings');
+  ({ summary:renderSummary, expenses:renderExpenses, ledger:renderLedger, lgsettings:renderLgSettings, ai:renderAI, cost:renderCost, settings:renderSettings })[UI.tab](v);
   if (PARENT[UI.tab]) {   // Đọc ảnh, Chi phí AI: trang con, có nút quay lại
     v.insertAdjacentHTML('afterbegin', `<button class="back" id="backBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>${TITLES[PARENT[UI.tab]]}</button>`);
     $('#backBtn').onclick = () => go(PARENT[UI.tab]);
   }
 }
-const NO_MONTH = new Set(['cost', 'settings']);
-const PARENT = { ai:'expenses', cost:'settings' };
-const TITLES = { summary:'Tổng kết', expenses:'Khoản chi', ledger:'Sổ thu chi', ai:'Đọc từ ảnh chụp', cost:'Chi phí AI', settings:'Cài đặt' };
+const NO_MONTH = new Set(['cost', 'settings', 'lgsettings']);
+const PARENT = { ai:'expenses', cost:'settings', lgsettings:'ledger' };
+const inLedger = () => UI.tab === 'ledger' || UI.tab === 'lgsettings';
+const TITLES = { summary:'Tổng kết', expenses:'Khoản chi', ledger:'Sổ thu chi', ai:'Đọc từ ảnh chụp', cost:'Chi phí AI', settings:'Cài đặt', lgsettings:'Cài đặt sổ thu chi' };
 /** Dải tháng: 12 tháng gần nhất, mỗi tháng một cột nhỏ theo tổng tiền */
 const shortMoney = n => !n ? '–' : n >= 1e6 ? (Math.round(n / 1e5) / 10).toString().replace('.', ',') + 'tr' : Math.round(n / 1e3) + 'k';
 function stripValue(m) {
@@ -912,7 +924,7 @@ const saveMode = () => { try { localStorage.setItem(MKEY, JSON.stringify(MODE));
 const WALLET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/></svg>';
 const HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>';
 function switchMode(toLedger) {
-  if ((UI.tab === 'ledger') === toLedger) return;
+  if (inLedger() === toLedger) return;
   if (toLedger) { MODE.roomTab = PARENT[UI.tab] || UI.tab; MODE.roomMonth = UI.month; UI.month = MODE.lgMonth || curMonth(); UI.tab = 'ledger'; UI.dmax = false; }
   else { MODE.lgMonth = UI.month; UI.month = MODE.roomMonth || curMonth(); UI.tab = MODE.roomTab && MODE.roomTab !== 'ledger' ? MODE.roomTab : 'summary'; }
   MODE.ledger = toLedger; saveMode();
@@ -920,7 +932,9 @@ function switchMode(toLedger) {
   render(); window.scrollTo(0, 0);
 }
 function paintHeaderBtns() {
-  const lg = UI.tab === 'ledger';
+  const lg = inLedger();
+  $('#lgSetBtn').hidden = !lg;
+  $('#lgSetBtn').setAttribute('aria-pressed', UI.tab === 'lgsettings');
   document.body.classList.toggle('lg-mode', lg);
   $('#bName').textContent = lg ? 'Sổ thu chi' : 'Chi tiêu nhà';
   $('.logo-sq').innerHTML = lg ? WALLET : HOUSE;
@@ -929,11 +943,12 @@ function paintHeaderBtns() {
   $('#modeBtn').setAttribute('aria-label', $('#modeBtn').title);
   document.title = lg ? 'Sổ thu chi' : 'Chi tiêu nhà';
   $('#themeBtn').innerHTML = isDark() ? SUN : MOON;
-  $('#ctaAdd span').textContent = UI.tab === 'ledger' ? 'Thêm khoản thu chi' : 'Thêm khoản chi';
+  $('#ctaAdd span').textContent = lg ? 'Thêm khoản thu chi' : 'Thêm khoản chi';
 }
-$('#modeBtn').addEventListener('click', () => switchMode(UI.tab !== 'ledger'));
+$('#modeBtn').addEventListener('click', () => switchMode(!inLedger()));
+$('#lgSetBtn').addEventListener('click', () => go(UI.tab === 'lgsettings' ? 'ledger' : 'lgsettings'));
 $('#themeBtn').addEventListener('click', () => { S.settings.theme = isDark() ? 'light' : 'dark'; save(); applyTheme(); render(); });
-$('#ctaAdd').addEventListener('click', () => UI.tab === 'ledger' ? editLedger(null) : editExpense(null));
+$('#ctaAdd').addEventListener('click', () => inLedger() ? editLedger(null) : editExpense(null));
 function setMonth(m) { if (m === UI.month) return; UI.month = m; render(); }
 function go(tab) { if (tab !== 'summary' && UI.dmax) { UI.dmax = false; document.body.classList.remove('dmax-open'); } UI.tab = tab; render(); window.scrollTo(0, 0); }
 
@@ -1963,9 +1978,9 @@ function renderLedger(v) {
   const groups = {};
   for (const x of items) (groups[x.date] ||= []).push(x);
 
-  const share = myRoomShare(m);
+  const share = MODE.hideShare ? undefined : myRoomShare(m);
   const shareItem = items.find(x => x.id === 'tp-' + m);
-  const shareCard = share === null
+  const shareCard = share === undefined ? '' : share === null
     ? (S.members.length ? `<p class="muted small" style="margin:12px 4px 0">Muốn ghi phần tiền phòng của bạn vào sổ? Chọn <b>Bạn là ai trong nhóm</b> trong Cài đặt.</p>` : '')
     : share > 0 ? `
       <div class="share" style="margin-top:12px">
@@ -1992,7 +2007,7 @@ function renderLedger(v) {
       <div class="hint">Gõ như nhắn tin: <i>hôm qua đổ xăng 80k với ăn trưa 45k</i>, <i>nhận lương 15tr</i>. Bấm vào khoản đã ghi để sửa.</div>
     </div>
     ${shareCard}
-    ${lgNeon() ? '' : `<p class="muted small" style="margin:12px 4px 0">Sổ đang lưu trên máy này. Kết nối Neon (ở Chi tiêu nhà → Cài đặt) để bot Telegram ghi được vào sổ.</p>`}
+    ${lgNeon() ? '' : `<p class="muted small" style="margin:12px 4px 0">Sổ đang lưu trên máy này. Kết nối Neon trong Cài đặt sổ thu chi (nút ⚙ phía trên) để bot Telegram ghi được vào sổ.</p>`}
 
     ${cats.length ? `<h2>Chi theo danh mục</h2>
     <div class="clist">${cats.map(([id, amt]) => { const c = lgCat(id); return `
@@ -2093,6 +2108,71 @@ function editLedger(id) {
       noteIn.addEventListener('input', () => { if (!touched) catIn.value = P.guessCategory(noteIn.value, type, LG.learned).id; });
       if (!x) setTimeout(() => d.querySelector('[name=amount]').focus(), 50);
     });
+}
+
+/* ---------- Cài đặt riêng của Sổ thu chi ---------- */
+function renderLgSettings(v) {
+  if (!P) { v.innerHTML = '<div class="empty">Đang tải…</div>'; return; }
+  if (!LG.loaded && !LG.loading) lgLoad(UI.month).then(() => { if (UI.tab === 'lgsettings') render(); });
+  const learned = Object.entries(LG.learned || {}).sort((a, b) => a[0].localeCompare(b[0], 'vi'));
+  const step = (n, html) => `<li><span class="num">${n}</span><div>${html}</div></li>`;
+  v.innerHTML = `<div class="cols"><div class="col">
+    <h2>Lưu dữ liệu</h2>
+    <div class="panel pad">${L.neonUrl ? `
+      <div class="row"><span class="dot" id="neonDot"></span><span id="neonStatus" class="grow small"></span></div>
+      <div class="muted small" style="margin:6px 0 12px">Máy chủ: ${esc(neonHost(L.neonUrl))}. Sổ nằm ở bảng <code>so_thu_chi</code>, dùng chung kết nối với phần Chi tiêu nhà.</div>
+      <button class="btn" id="copyNeon">Sao chép chuỗi Neon (để dán vào bot)</button>` : `
+      <p class="small" style="margin-top:0">Sổ đang lưu trong trình duyệt máy này. Kết nối Neon để dùng trên nhiều máy và để bot Telegram ghi được vào sổ.</p>
+      <label class="f"><span>Chuỗi kết nối Neon</span>
+        <input class="inp" id="neonUrl" type="password" placeholder="postgresql://…@ep-….neon.tech/neondb?sslmode=require" autocomplete="off" spellcheck="false">
+        <div class="hint">Lấy trong Neon ở nút Connect. Chuỗi chỉ lưu trong trình duyệt máy này. Phần Chi tiêu nhà cũng sẽ dùng kết nối này.</div></label>
+      <div class="row"><button class="btn primary" id="neonOn">Kết nối</button><span id="neonMsg" class="small grow"></span></div>`}
+    </div>
+
+    <h2>Bot Telegram</h2>
+    <div class="panel pad">
+      <p class="small" style="margin-top:0">Nhắn cho bot như nhắn tin (vd: <i>cà phê 30k</i>), khoản đó tự vào sổ. Bot chạy miễn phí trên Cloudflare, làm một lần là xong, đổi máy không ảnh hưởng.</p>
+      <ol class="steps">
+        ${step(1, `Trên Telegram, nhắn <b>@BotFather</b> → <code>/newbot</code> → đặt tên. Lưu lại <b>token</b>.`)}
+        ${step(2, `Vào dashboard Cloudflare → <b>Workers &amp; Pages → Create → Import a repository</b> → chọn <code>chi-tieu-gia-dinh</code>, thư mục gốc (root directory) điền <code>bot</code>.`)}
+        ${step(3, `Trong worker vừa tạo → <b>Settings → Variables and Secrets</b>, thêm:<br><code>TELEGRAM_TOKEN</code> (token bước 1), <code>WEBHOOK_SECRET</code> (tự đặt, chỉ chữ và số), <code>DATABASE_URL</code> (chuỗi Neon${L.neonUrl ? ', bấm nút sao chép ở trên' : ''}), <code>GEMINI_API_KEY</code> (tuỳ chọn).`)}
+        ${step(4, `Mở <code>https://&lt;địa-chỉ-bot&gt;.workers.dev/setup?key=&lt;WEBHOOK_SECRET&gt;</code>. Thấy “✅ Đã nối bot” là được.`)}
+        ${step(5, `Nhắn <code>/start</code> cho bot để lấy <b>Chat ID</b>, thêm biến <code>ALLOWED_CHAT_IDS</code> = Chat ID đó để chỉ bạn dùng được bot.`)}
+      </ol>
+      <a class="btn" href="https://github.com/JayGalahad1918/chi-tieu-gia-dinh/blob/main/bot/README.md" target="_blank" rel="noopener">Hướng dẫn chi tiết</a>
+    </div>
+  </div><div class="col">
+    <h2>Danh mục đã học</h2>
+    <p class="sub">Khi bạn đổi danh mục một khoản (trong app hoặc bằng nút Đổi mục của bot), lần sau gặp ghi chú giống vậy sẽ tự chọn danh mục đó.</p>
+    ${learned.length ? `<div class="clist">${learned.map(([k, id]) => { const c = P.catById(id); return `
+      <div class="crow" style="cursor:default"><span aria-hidden="true">${c.icon}</span>
+        <div class="grow"><div class="cn ellipsis">“${esc(k)}”</div><div class="cm">→ ${esc(c.name)}</div></div>
+        <button class="iconbtn" data-unlearn="${esc(k)}" aria-label="Quên “${esc(k)}”" title="Quên"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`; }).join('')}</div>`
+    : `<div class="empty">Chưa học từ khoá nào.</div>`}
+
+    <h2>Hiển thị</h2>
+    <div class="panel pad">
+      <label class="row" style="cursor:pointer"><span class="grow"><b>Thẻ “Phần tiền phòng của bạn”</b><br><span class="muted small">Nút ghi phần bạn phải trả bên Chi tiêu nhà vào sổ.</span></span>
+        <input type="checkbox" class="switch" id="showShare" ${MODE.hideShare ? '' : 'checked'}></label>
+    </div>
+  </div></div>`;
+
+  const cp = $('#copyNeon');
+  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(L.neonUrl); toast('Đã sao chép chuỗi Neon'); } catch { toast('Không sao chép được'); } };
+  const on = $('#neonOn');
+  if (on) on.onclick = async () => {
+    const msg = $('#neonMsg'); on.disabled = true; msg.style.color = ''; msg.textContent = 'Đang kết nối…';
+    try { const r = await connectNeon($('#neonUrl').value); toast(r); render(); }
+    catch (e) { msg.textContent = e.message; msg.style.color = 'var(--neg)'; on.disabled = false; }
+  };
+  $$('[data-unlearn]', v).forEach(b => b.onclick = () => lgRun(() => lgUnlearn(b.dataset.unlearn), 'Đã quên').then(() => { if (UI.tab === 'lgsettings') render(); }));
+  $('#showShare').onchange = e => { MODE.hideShare = !e.target.checked; saveMode(); };
+  paintSync();
+}
+async function lgUnlearn(k) {
+  delete LG.learned[k];
+  if (lgNeon()) { const sql = await lgEnsure(); await sql.query('delete from so_thu_chi_hoc where tu_khoa = $1', [k]); }
+  else { delete lgLocal.learned[k]; saveLgLocal(); }
 }
 
 /* ---------- Đồng bộ Neon ---------- */
@@ -2311,9 +2391,6 @@ function renderSettings(v) {
       <div class="row"><button class="btn primary" id="neonOn">Kết nối</button><span id="neonMsg" class="small grow"></span></div>`}
     </div>
 
-    <h2>Bot Telegram cho sổ thu chi</h2>
-    <p class="sub">Nhắn cho bot như nhắn tin (vd: <i>cà phê 30k</i>), khoản đó tự vào tab Thu chi. Bot dùng chung database Neon với app nên cần kết nối Neon ở trên.</p>
-    <a class="btn" href="https://github.com/JayGalahad1918/chi-tieu-gia-dinh/blob/main/bot/README.md" target="_blank" rel="noopener">Hướng dẫn cài bot</a>
 
     <h2>Sao lưu</h2>
     <p class="sub">${L.neonUrl ? 'Ngoài Neon, bạn vẫn có thể xuất file sao lưu để giữ thêm một bản riêng.' : 'Dữ liệu nằm trong trình duyệt này. Xuất file sao lưu định kỳ để đổi máy hay xoá dữ liệu trình duyệt không bị mất.'}</p>

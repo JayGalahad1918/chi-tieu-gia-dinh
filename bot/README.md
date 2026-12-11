@@ -20,7 +20,21 @@ Bot:  ✅ Đã ghi
 
 Bot đọc tin bằng bộ luật trong `sotc/parse.js` (miễn phí, dùng chung với app). Câu nào đọc không chắc thì hỏi **Gemini** nếu bạn có đặt key. Gemini lỗi hoặc hết lượt thì bot vẫn ghi theo bộ luật.
 
-## Cài đặt (làm một lần, khoảng 15 phút)
+## Cài đặt không cần Terminal (khuyên dùng)
+
+Cách này nối Cloudflare thẳng với repo GitHub: mỗi lần code bot được đẩy lên, Cloudflare tự cài lại. Đổi máy không ảnh hưởng gì.
+
+1. Telegram: nhắn **@BotFather** → `/newbot` → đặt tên, lưu lại **token**.
+2. Dashboard Cloudflare → **Workers & Pages → Create → Import a repository** → chọn `chi-tieu-gia-dinh`, **root directory** điền `bot`, deploy.
+3. Worker vừa tạo → **Settings → Variables and Secrets**, thêm (chọn kiểu Secret):
+   - `TELEGRAM_TOKEN`: token ở bước 1
+   - `WEBHOOK_SECRET`: tự đặt một chuỗi dài, chỉ chữ và số
+   - `DATABASE_URL`: chuỗi Neon (trong app: Sổ thu chi → ⚙ → Sao chép chuỗi Neon)
+   - `GEMINI_API_KEY`: tuỳ chọn, lấy ở [Google AI Studio](https://aistudio.google.com/apikey)
+4. Mở `https://<tên-worker>.<tên-bạn>.workers.dev/setup?key=<WEBHOOK_SECRET>`, thấy `✅ Đã nối bot` là xong.
+5. Nhắn `/start` cho bot để lấy **Chat ID**, thêm biến `ALLOWED_CHAT_IDS` = Chat ID đó (nhiều người thì cách nhau dấu phẩy). Từ giờ chỉ bạn dùng được bot.
+
+## Cài đặt bằng Terminal (cách khác)
 
 Cần: tài khoản Cloudflare (miễn phí), Node.js 18 trở lên, app đã kết nối Neon.
 
@@ -58,11 +72,10 @@ https://so-thu-chi-bot.<tên-bạn>.workers.dev/setup?key=<WEBHOOK_SECRET>
 Thấy `✅ Đã nối bot với Telegram` là xong. Bước này cũng tạo bảng `so_thu_chi` trên Neon nếu chưa có.
 
 ### 6. Khoá bot cho riêng bạn
-Nhắn bất kỳ gì cho bot, bot trả lời **Chat ID** của bạn. Mở `wrangler.toml`, điền:
-```toml
-ALLOWED_CHAT_IDS = "123456789"
-```
-rồi chạy lại `npx wrangler deploy`. Từ giờ chỉ bạn ghi được vào sổ. Muốn thêm người (vd: dùng chung trong nhóm gia đình) thì thêm ID, cách nhau dấu phẩy.
+Nhắn bất kỳ gì cho bot, bot trả lời **Chat ID** của bạn. Đặt nó làm biến:
+```bash
+npx wrangler secret put ALLOWED_CHAT_IDS   # dán Chat ID
+``` Từ giờ chỉ bạn ghi được vào sổ. Muốn thêm người (vd: dùng chung trong nhóm gia đình) thì thêm ID, cách nhau dấu phẩy.
 
 ## Dữ liệu
 - Bảng `so_thu_chi`: mỗi khoản một dòng (ngày, loại thu/chi, số tiền, danh mục, ghi chú, nguồn `app` / `telegram` / `tien-phong`).
