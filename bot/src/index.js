@@ -148,6 +148,7 @@ Lệnh:
 /homnay — các khoản hôm nay
 /xoa — xoá khoản vừa ghi
 
+Ghi nhầm số tiền? Nhắn <i>nhầm, 67k</i> (hoặc <i>sửa lại 67k</i>) là mình sửa khoản vừa ghi.
 Ghi sai danh mục thì bấm <b>Đổi mục</b>, lần sau mình nhớ.
 <i>Chat ID của bạn: <code>${chatId}</code></i>`;
 
@@ -187,6 +188,11 @@ async function onMessage(env, msg) {
   }
 
   const learned = await learnedMap(sql);
+
+  // "nhầm, 67k" / "sửa lại 67k" / "không phải, 45k": sửa khoản vừa ghi thay vì ghi thêm
+  const corr = text.match(CORRECTION);
+  if (corr) return onCorrection(env, sql, chatId, text.slice(corr[0].length), today, learned);
+
   const r = parseMessage(text, { today, learned });
   let items = r.items, viaAI = false;
   if (r.needsAI) {
@@ -207,6 +213,36 @@ async function onMessage(env, msg) {
   }
   const v = await batchView(sql, batch, today);
   return send(env, chatId, v.text + (viaAI ? '\n<i>✨ đọc bằng Gemini</i>' : ''), v.markup);
+}
+
+/* ---------- Sửa khoản vừa ghi ---------- */
+const CORRECTION = /^\s*(?:(?:à|a|ơ|ủa|ui|ấy|ay)[\s,.!]+)?(?:nhầm|nham|sai rồi|sai roi|sai|sửa lại|sua lai|sửa thành|sua thanh|sửa:|sua:|không phải|khong phai|ko phải|ko phai|k phải|k phai|ý là|y la|ý mình là)(?![\p{L}\d])[\s,.:!\-–]*/iu;
+async function onCorrection(env, sql, chatId, rest, today, learned) {
+  const lastRows = await sql.query(`select ${COLS}, created_at from so_thu_chi where nguon = 'telegram' order by created_at desc, id desc limit 1`);
+  if (!lastRows.length) return send(env, chatId, 'Chưa có khoản nào để sửa.');
+  const old = rowItem(lastRows[0]);
+  const r = parseMessage(rest, { today, learned });
+  const it = r.items[0];
+  const note = it ? it.note : rest.trim().replace(/^[,.:\s]+|[,.:\s]+$/g, '');
+  if (!it && !note) return send(env, chatId, 'Bạn muốn sửa thành gì? Ví dụ: <i>nhầm, 67k</i> hoặc <i>nhầm, ăn trưa 45k</i>');
+  const nw = { ...old };
+  if (it) nw.amount = it.amount;
+  if (note) {
+    nw.note = note;
+    const type = it ? it.type : old.type;
+    const g = guessCategory(note, type, learned);
+    if (g.sure) { nw.cat = g.id; nw.type = type; }
+  }
+  if (it && r.dateFound) nw.date = it.date;
+  await sql.query('update so_thu_chi set so_tien = $1, ghi_chu = $2, danh_muc = $3, loai = $4, ngay = $5::date, updated_at = now() where id = $6',
+    [nw.amount, nw.note || '', nw.cat, nw.type, nw.date, old.id]);
+  const line = x => `${signed(x)} · ${H(x.note || catById(x.cat).name)}${x.date !== today ? ' · ' + dayText(x.date, today) : ''}`;
+  const v = await batchView(sql, batchOf(old.id), today);
+  return send(env, chatId, `✏️ <b>Đã sửa khoản vừa ghi</b>
+<s>${line(old)}</s>
+→ ${line(nw)}
+
+` + v.text.replace(/^✅ Đã ghi[^\n]*\n/, ''), v.markup);
 }
 
 async function onCallback(env, q) {
