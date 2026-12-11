@@ -1,4 +1,4 @@
-name = "so-thu-chi-bot"
+name = "chi-tieu-gia-dinh"
 main = "src/index.js"
 compatibility_date = "2025-10-01"
 # Giữ các biến đặt trên dashboard Cloudflare (vd: ALLOWED_CHAT_IDS) khi deploy lại

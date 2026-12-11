@@ -31,7 +31,7 @@ Cách này nối Cloudflare thẳng với repo GitHub: mỗi lần code bot đư
    - `WEBHOOK_SECRET`: tự đặt một chuỗi dài, chỉ chữ và số
    - `DATABASE_URL`: chuỗi Neon (trong app: Sổ thu chi → ⚙ → Sao chép chuỗi Neon)
    - `GEMINI_API_KEY`: tuỳ chọn, lấy ở [Google AI Studio](https://aistudio.google.com/apikey)
-4. Mở `https://<tên-worker>.<tên-bạn>.workers.dev/setup?key=<WEBHOOK_SECRET>`, thấy `✅ Đã nối bot` là xong.
+4. Mở `https://chi-tieu-gia-dinh.<tên-bạn>.workers.dev/setup?key=<WEBHOOK_SECRET>`, thấy `✅ Đã nối bot` là xong.
 5. Nhắn `/start` cho bot để lấy **Chat ID**, thêm biến `ALLOWED_CHAT_IDS` = Chat ID đó (nhiều người thì cách nhau dấu phẩy). Từ giờ chỉ bạn dùng được bot.
 
 ## Cài đặt bằng Terminal (cách khác)
@@ -62,12 +62,12 @@ Các khoá này chỉ nằm trên Cloudflare, không nằm trong code hay trên 
 ```bash
 npx wrangler deploy
 ```
-Wrangler in ra địa chỉ dạng `https://so-thu-chi-bot.<tên-bạn>.workers.dev`.
+Wrangler in ra địa chỉ dạng `https://chi-tieu-gia-dinh.<tên-bạn>.workers.dev`.
 
 ### 5. Nối bot với Telegram
 Mở trên trình duyệt (thay đúng địa chỉ và WEBHOOK_SECRET):
 ```
-https://so-thu-chi-bot.<tên-bạn>.workers.dev/setup?key=<WEBHOOK_SECRET>
+https://chi-tieu-gia-dinh.<tên-bạn>.workers.dev/setup?key=<WEBHOOK_SECRET>
 ```
 Thấy `✅ Đã nối bot với Telegram` là xong. Bước này cũng tạo bảng `so_thu_chi` trên Neon nếu chưa có.
 
