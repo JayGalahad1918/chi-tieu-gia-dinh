@@ -527,6 +527,25 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55);backdrop-filter:blur(2px)}
 .card.tiny .drow{padding:2px 6px}
 .card.bare .minis,.card.bare .search{display:none}
 .bento.fit #dScroll{overflow:hidden!important}
+
+/* phóng to chi tiết khoản chi */
+.maxbtn{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center;cursor:pointer;color:var(--ink-2);flex:none}
+.maxbtn:hover{color:var(--accent);border-color:var(--accent)}
+.maxbtn svg{width:15px;height:15px}
+body.dmax-open{overflow:hidden}
+body.dmax-open::before{content:"";position:fixed;inset:0;background:rgba(2,6,23,.55);backdrop-filter:blur(3px);z-index:39}
+.card.max{position:fixed;inset:16px;z-index:40;display:flex;flex-direction:column;padding:20px 24px;box-shadow:0 24px 60px -20px rgba(2,6,23,.5)}
+.card.max #dScroll{flex:1;min-height:0;overflow:auto!important}
+.card.max .ch h2{font-size:13px}
+.card.max .minis{grid-template-columns:repeat(2,minmax(0,260px))}
+.card.max .search{max-width:520px}
+.card.max .dlist{display:block;columns:3 320px;column-gap:32px}
+.card.max .dgrp{break-inside:avoid;margin-bottom:12px}
+.card.max .drow{padding:7px 10px}
+.card.max .drow .cn,.card.max .drow b{font-size:15px}
+.card.max .drow .cm{font-size:12.5px}
+.card.max .dtotal{font-size:16px;padding-top:12px}
+@media (max-width:600px){.card.max{inset:0;border-radius:0;padding:16px}}
 </style>
 </head>
 <body>
@@ -876,7 +895,7 @@ function paintHeaderBtns() {
 $('#themeBtn').addEventListener('click', () => { S.settings.theme = isDark() ? 'light' : 'dark'; save(); applyTheme(); render(); });
 $('#ctaAdd').addEventListener('click', () => UI.tab === 'ledger' ? editLedger(null) : editExpense(null));
 function setMonth(m) { if (m === UI.month) return; UI.month = m; render(); }
-function go(tab) { UI.tab = tab; render(); window.scrollTo(0, 0); }
+function go(tab) { if (tab !== 'summary' && UI.dmax) { UI.dmax = false; document.body.classList.remove('dmax-open'); } UI.tab = tab; render(); window.scrollTo(0, 0); }
 
 $$('.tab').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
 $('#mPrev').addEventListener('click', () => setMonth(addMonth(UI.month, -1)));
@@ -966,6 +985,8 @@ const SV = {
   pie:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>',
   bars:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/></svg>',
   rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M16 8H8M16 12H8M13 16H8"/></svg>',
+  max:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
+  min:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>',
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
 };
 
@@ -1056,9 +1077,12 @@ function renderSummary(v) {
     </section>
 
     <section class="bcol c3">
-      <div class="card grow-card">
-        <div class="ch"><h2><span class="hico am">${SV.rec}</span>Chi tiết khoản chi <span class="count" id="dCount"></span></h2>
-          <div class="seg sm" role="group" aria-label="Xếp theo">${[['payer', 'Người'], ['date', 'Ngày'], ['item', 'Tên khoản']].map(([k, l]) => `<button type="button" data-dsort="${k}" aria-pressed="${detailSortKey() === k}">${l}</button>`).join('')}</div></div>
+      <div class="card grow-card ${UI.dmax ? 'max' : ''}" id="dCard" role="${UI.dmax ? 'dialog' : 'region'}" aria-label="Chi tiết khoản chi">
+        <div class="ch"><h2><span class="hico am">${SV.rec}</span>Chi tiết khoản chi${UI.dmax ? ' ' + monthLabel(m).toLowerCase() : ''} <span class="count" id="dCount"></span></h2>
+          <div class="row" style="gap:8px">
+            <div class="seg sm" role="group" aria-label="Xếp theo">${[['payer', 'Người'], ['date', 'Ngày'], ['item', 'Tên khoản']].map(([k, l]) => `<button type="button" data-dsort="${k}" aria-pressed="${detailSortKey() === k}">${l}</button>`).join('')}</div>
+            <button type="button" class="maxbtn" id="dMax" aria-pressed="${!!UI.dmax}" title="${UI.dmax ? 'Thu nhỏ (Esc)' : 'Phóng to toàn màn hình'}" aria-label="${UI.dmax ? 'Thu nhỏ' : 'Phóng to toàn màn hình'}">${UI.dmax ? SV.min : SV.max}</button>
+          </div></div>
         <div class="minis">
           <div class="mini"><div><span>Định kỳ</span><b>${vnd(sumR)}</b></div><em style="background:var(--accent-soft);color:var(--accent)">${total ? Math.round(sumR / total * 100) : 0}%</em></div>
           <div class="mini"><div><span>Phát sinh</span><b>${vnd(sumE)}</b></div><em style="background:rgba(6,182,212,.12);color:#0891B2">${total ? Math.round(sumE / total * 100) : 0}%</em></div>
@@ -1070,6 +1094,8 @@ function renderSummary(v) {
   </div>`;
 
   paintDetail(m);
+  document.body.classList.toggle('dmax-open', !!UI.dmax);
+  $('#dMax').onclick = () => setDetailMax(!UI.dmax);
   $('#copySum').onclick = () => copyText(summaryText(m));
   $$('[data-fm]', v).forEach(b => b.onclick = () => { UI.fm = UI.fm === b.dataset.fm ? '' : b.dataset.fm; render(); });
   $$('[data-dsort]', v).forEach(b => b.onclick = () => { S.settings.detailSort = b.dataset.dsort; save(); render(); });
@@ -1088,6 +1114,12 @@ function renderSummary(v) {
     el.addEventListener('click', () => hi($('.dleg button.on', v) && $('.dleg button.on', v).dataset.g === el.dataset.g ? '' : el.dataset.g));
   });
 }
+function setDetailMax(on) {
+  UI.dmax = on;
+  if (UI.tab === 'summary') render();
+  if (!on) document.body.classList.remove('dmax-open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.dmax && !$('#sheet').open) { e.preventDefault(); setDetailMax(false); } });
 function detailSortKey() { const by = S.settings.detailSort || 'date'; return by === 'name' ? 'payer' : by; }
 
 /** Danh sách chi tiết ở cột phải: lọc theo người (thẻ trên), tìm kiếm, xếp theo Người / Ngày / Tên khoản */
@@ -1141,6 +1173,7 @@ function fitDetail() {
   bento.classList.toggle('fit', fit);
   bento.style.height = '';
   card.classList.remove('dense', 'cols2', 'tiny', 'bare');
+  if (card.classList.contains('max')) return;   // phóng to: hiện rộng rãi, tự chia cột
   if (!fit) return;   // điện thoại, màn hẹp: danh sách hiện hết, không cuộn bên trong
   // bento cao đúng phần còn lại của màn hình
   const top = bento.getBoundingClientRect().top + window.scrollY;
