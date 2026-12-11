@@ -67,8 +67,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* bottom nav */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);box-shadow:0 -4px 20px rgba(31,41,55,.06);padding-bottom:env(safe-area-inset-bottom)}
-.tabs .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px}
-.tab{border:0;background:none;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--muted);cursor:pointer;border-radius:16px}
+.tabs .wrap{display:grid;grid-template-columns:repeat(6,1fr);padding:6px 2px}
+.tab{border:0;background:none;padding:6px 1px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;white-space:nowrap;color:var(--muted);cursor:pointer;border-radius:16px}
 .tab svg{width:22px;height:22px}
 .tab[aria-current="page"]{color:var(--accent);font-weight:700;background:var(--accent-soft)}
 
@@ -120,7 +120,7 @@ h2:first-child{margin-top:4px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend .dot{box-shadow:0 0 0 2px rgba(255,255,255,.8)}
 
-.list{display:grid;gap:10px}
+.list{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 .tile{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border-radius:var(--r-md);box-shadow:var(--shadow);width:100%;border:0;text-align:left;cursor:pointer;color:inherit}
 .tile .t{font-weight:600}
 .tile .meta{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px}
@@ -246,6 +246,28 @@ table.t tr.sel td{background:var(--accent-soft);font-weight:700}
 .grid2 > *,.rv .fields > *{min-width:0}
 input[type=date].inp,input[type=month].inp{min-width:0;appearance:none;-webkit-appearance:none;display:block}
 
+/* sổ thu chi */
+.hero.lg .row3{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;z-index:1}
+.hero.lg .row3 > div{background:rgba(255,255,255,.14);border-radius:16px;padding:10px 12px;font-size:13px;line-height:1.3}
+.hero.lg .row3 b{display:block;font-size:17px;font-weight:800}
+.qbox{display:flex;gap:8px;align-items:center}
+.qbox .inp{flex:1;min-width:0}
+.qprev{display:grid;gap:6px;margin-top:10px}
+.qprev:empty{display:none}
+.qitem{display:flex;align-items:center;gap:8px;font-size:13.5px;background:var(--surface-2);border-radius:var(--r-sm);padding:7px 10px}
+.qitem .ico{width:28px;height:28px;border-radius:9px;font-size:15px}
+.qitem b{margin-left:auto;white-space:nowrap}
+.catrow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:8px 14px}
+.catrow + .catrow{border-top:1px solid var(--line)}
+.catrow .track{grid-column:2 / 4;height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.catrow .fill{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.catrow .nm{font-weight:600;font-size:14px}
+.catrow .v{font-weight:700;font-size:14px;white-space:nowrap}
+.catrow .v small{color:var(--muted);font-weight:500;margin-left:6px}
+.share{display:flex;align-items:center;gap:12px;padding:14px;background:var(--surface);border-radius:var(--r-md);box-shadow:var(--shadow)}
+.share .txt{flex:1;min-width:0;font-size:13.5px;color:var(--muted);line-height:1.35}
+.share .txt b{display:block;color:var(--ink);font-size:16px}
+.tag{font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 7px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion: reduce){#toast,.switch,.switch::after{transition:none}}
@@ -270,6 +292,7 @@ input[type=date].inp,input[type=month].inp{min-width:0;appearance:none;-webkit-a
   <div class="wrap">
     <button class="tab" data-tab="summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Tổng kết</button>
     <button class="tab" data-tab="expenses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Khoản chi</button>
+    <button class="tab" data-tab="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/></svg>Thu chi</button>
     <button class="tab" data-tab="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>Đọc ảnh</button>
     <button class="tab" data-tab="cost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.2 1.7 3 2 3 .9 3 2.1-1.3 1.9-3 1.9c-1.5 0-2.6-.6-3.1-1.6M12 6.5V8M12 16v1.5"/></svg>Chi phí AI</button>
     <button class="tab" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3 3-4.6 6-4.6s5.4 1.6 6 4.6"/><path d="M17 7.5h4M19 5.5v4"/></svg>Cài đặt</button>
@@ -523,7 +546,7 @@ function render() {
   $('#monthBox').style.visibility = (UI.tab === 'cost' || UI.tab === 'settings') ? 'hidden' : 'visible';
   $$('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === UI.tab ? 'page' : 'false'));
   const v = $('#view');
-  ({ summary:renderSummary, expenses:renderExpenses, ai:renderAI, cost:renderCost, settings:renderSettings })[UI.tab](v);
+  ({ summary:renderSummary, expenses:renderExpenses, ledger:renderLedger, ai:renderAI, cost:renderCost, settings:renderSettings })[UI.tab](v);
 }
 function go(tab) { UI.tab = tab; render(); window.scrollTo(0, 0); }
 
@@ -1211,6 +1234,258 @@ function renderCost(v) {
 }
 function monthOfTs(t) { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
 
+/* ---------- Sổ thu chi (cá nhân, tách khỏi phần chia tiền phòng) ---------- */
+/* Bộ đọc tin nhắn dùng chung với bot Telegram: sotc/parse.js */
+let P = null;
+import('./sotc/parse.js').then(m => { P = m; if (UI.tab === 'ledger') render(); })
+  .catch(e => { console.warn(e); LG.err = 'Không tải được bộ đọc tin nhắn (sotc/parse.js)'; if (UI.tab === 'ledger') render(); });
+
+const LG_KEY = 'ctgd.sotc';
+const LG = { items:[], learned:{}, loaded:'', loading:false, err:'', ready:false, draft:'' };
+let lgLocal = (() => {
+  const d = { items:[], learned:{} };
+  try { return Object.assign(d, JSON.parse(localStorage.getItem(LG_KEY) || '{}')); } catch { return d; }
+})();
+function saveLgLocal() { try { localStorage.setItem(LG_KEY, JSON.stringify(lgLocal)); } catch { toast('Không lưu được sổ thu chi vào trình duyệt'); } }
+
+const LQ_CREATE = [
+  `create table if not exists so_thu_chi (
+     id text primary key, ngay date not null, loai text not null default 'chi',
+     so_tien bigint not null, danh_muc text not null default 'khac', ghi_chu text not null default '',
+     nguon text not null default 'app', created_at timestamptz not null default now(), updated_at timestamptz not null default now())`,
+  'create index if not exists so_thu_chi_ngay on so_thu_chi (ngay)',
+  'create table if not exists so_thu_chi_hoc (tu_khoa text primary key, danh_muc text not null, updated_at timestamptz not null default now())',
+];
+const LQ_COLS = `id, to_char(ngay, 'YYYY-MM-DD') as ngay, loai, so_tien, danh_muc, ghi_chu, nguon`;
+const LQ_UPSERT = `insert into so_thu_chi (id, ngay, loai, so_tien, danh_muc, ghi_chu, nguon) values ($1, $2::date, $3, $4, $5, $6, $7)
+  on conflict (id) do update set ngay = excluded.ngay, loai = excluded.loai, so_tien = excluded.so_tien,
+  danh_muc = excluded.danh_muc, ghi_chu = excluded.ghi_chu, updated_at = now()`;
+const fromRow = r => ({ id:r.id, date:r.ngay, type:r.loai, amount:Number(r.so_tien), cat:r.danh_muc, note:r.ghi_chu, source:r.nguon });
+const toParams = x => [x.id, x.date, x.type, Math.round(x.amount), x.cat, x.note || '', x.source || 'app'];
+const lgNeon = () => !!L.neonUrl;
+
+/** Lần đầu dùng Neon: tạo bảng, đưa các khoản đang lưu trên máy lên */
+async function lgEnsure() {
+  if (LG.ready) return getSql();
+  const sql = await getSql();
+  for (const q of LQ_CREATE) await sql.query(q);
+  if (lgLocal.items.length || Object.keys(lgLocal.learned).length) {
+    for (const x of lgLocal.items) await sql.query(LQ_UPSERT, toParams(x));
+    for (const [k, c] of Object.entries(lgLocal.learned)) await sql.query('insert into so_thu_chi_hoc (tu_khoa, danh_muc) values ($1, $2) on conflict (tu_khoa) do nothing', [k, c]);
+    const n = lgLocal.items.length;
+    lgLocal = { items:[], learned:{} }; saveLgLocal();
+    if (n) toast(`Đã chuyển ${n} khoản trong sổ lên Neon`);
+  }
+  LG.ready = true;
+  return sql;
+}
+async function lgLoad(month) {
+  LG.loading = true; LG.err = '';
+  try {
+    if (lgNeon()) {
+      const sql = await lgEnsure();
+      const from = month + '-01', to = addMonth(month, 1) + '-01';
+      const rows = await sql.query(`select ${LQ_COLS} from so_thu_chi where ngay >= $1::date and ngay < $2::date order by ngay desc, created_at desc`, [from, to]);
+      const learn = await sql.query('select tu_khoa, danh_muc from so_thu_chi_hoc');
+      LG.items = rows.map(fromRow);
+      LG.learned = Object.fromEntries(learn.map(r => [r.tu_khoa, r.danh_muc]));
+    } else {
+      LG.items = lgLocal.items.filter(x => x.date.slice(0, 7) === month)
+        .sort((a, b) => b.date.localeCompare(a.date) || (b.t || 0) - (a.t || 0));
+      LG.learned = lgLocal.learned;
+    }
+    LG.loaded = month;
+  } catch (e) { LG.err = errText(e); LG.loaded = month; }
+  finally { LG.loading = false; }
+}
+async function lgReload() { await lgLoad(UI.month); if (UI.tab === 'ledger' && !$('#sheet').open) render(); }
+async function lgSave(list) {
+  if (lgNeon()) { const sql = await lgEnsure(); for (const x of list) await sql.query(LQ_UPSERT, toParams(x)); }
+  else {
+    for (const x of list) {
+      const i = lgLocal.items.findIndex(y => y.id === x.id);
+      if (i >= 0) lgLocal.items[i] = { ...lgLocal.items[i], ...x }; else lgLocal.items.push({ ...x, t:Date.now() });
+    }
+    saveLgLocal();
+  }
+}
+async function lgDelete(id) {
+  if (lgNeon()) { const sql = await lgEnsure(); await sql.query('delete from so_thu_chi where id = $1', [id]); }
+  else { lgLocal.items = lgLocal.items.filter(x => x.id !== id); saveLgLocal(); }
+}
+async function lgLearn(note, cat) {
+  const k = P && P.learnKey(note);
+  if (!k) return;
+  LG.learned[k] = cat;
+  if (lgNeon()) { const sql = await lgEnsure(); await sql.query('insert into so_thu_chi_hoc (tu_khoa, danh_muc) values ($1, $2) on conflict (tu_khoa) do update set danh_muc = excluded.danh_muc, updated_at = now()', [k, cat]); }
+  else { lgLocal.learned[k] = cat; saveLgLocal(); }
+}
+async function lgRun(fn, okMsg) {
+  try { await fn(); if (okMsg) toast(okMsg); }
+  catch (e) { toast('Lỗi: ' + errText(e)); }
+  await lgReload();
+}
+
+const lgCat = id => P ? P.catById(id) : { id, name:id, icon:'📦' };
+const SRC = { telegram:'Telegram', 'tien-phong':'Tiền phòng' };
+const signed = x => (x.type === 'thu' ? '+' : '−') + vnd(x.amount);
+
+/** Phần tiền phòng của bạn trong tháng (từ phần chia tiền) */
+function myRoomShare(m) {
+  const me = S.settings.meId;
+  if (!me || !memberById(me)) return null;
+  const r = computeMonth(m).rows.find(x => x.mem.id === me);
+  return r ? r.owe : 0;
+}
+
+function renderLedger(v) {
+  const m = UI.month;
+  if (!P && !LG.err) { v.innerHTML = '<div class="empty">Đang tải…</div>'; return; }
+  if (LG.loaded !== m && !LG.loading) { lgLoad(m).then(() => { if (UI.tab === 'ledger' && UI.month === m) render(); }); }
+  if (LG.loaded !== m) { v.innerHTML = '<div class="empty">Đang tải sổ thu chi…</div>'; return; }
+
+  const items = LG.items;
+  const thu = items.filter(x => x.type === 'thu').reduce((a, x) => a + x.amount, 0);
+  const chi = items.filter(x => x.type !== 'thu').reduce((a, x) => a + x.amount, 0);
+  const left = thu - chi;
+
+  const byCat = {};
+  for (const x of items) if (x.type !== 'thu') byCat[x.cat] = (byCat[x.cat] || 0) + x.amount;
+  const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  const maxCat = Math.max(1, ...cats.map(c => c[1]));
+
+  const groups = {};
+  for (const x of items) (groups[x.date] ||= []).push(x);
+
+  const share = myRoomShare(m);
+  const shareItem = items.find(x => x.id === 'tp-' + m);
+  const shareCard = share === null
+    ? (S.members.length ? `<p class="muted small" style="margin:12px 4px 0">Muốn ghi phần tiền phòng của bạn vào sổ? Chọn <b>Bạn là ai trong nhóm</b> trong Cài đặt.</p>` : '')
+    : share > 0 ? `
+      <div class="share" style="margin-top:12px">
+        <span class="ico" style="background:rgba(255,140,50,.17)" aria-hidden="true">🏠</span>
+        <div class="txt"><b>${vnd(share)}</b>Phần tiền phòng của bạn ${monthLabel(m).toLowerCase()}${shareItem && shareItem.amount !== share ? `, sổ đang ghi ${vnd(shareItem.amount)}` : ''}</div>
+        ${shareItem && shareItem.amount === share ? '<span class="pill pos">Đã ghi</span>' : `<button class="btn soft" id="lgShare">${shareItem ? 'Cập nhật' : 'Ghi vào sổ'}</button>`}
+      </div>` : '';
+
+  v.innerHTML = `
+    ${LG.err ? `<div class="notice err" style="margin-bottom:12px">${esc(LG.err)}</div>` : ''}
+    <section class="hero lg">
+      <div class="lbl">Còn lại ${monthLabel(m).toLowerCase()}</div>
+      <div class="total">${left < 0 ? '−' : ''}${vnd(Math.abs(left))}</div>
+      <div class="row3"><div>Thu<b>${vnd(thu)}</b></div><div>Chi<b>${vnd(chi)}</b></div></div>
+    </section>
+
+    <h2>Ghi nhanh</h2>
+    <div class="panel pad">
+      <form class="qbox" id="lgForm" autocomplete="off">
+        <input class="inp" id="lgText" placeholder="vd: sáng nay cà phê 30k" value="${esc(LG.draft)}" enterkeyhint="send" aria-label="Nhập khoản thu chi">
+        <button class="btn primary" type="submit">Ghi</button>
+      </form>
+      <div class="qprev" id="lgPrev" aria-live="polite"></div>
+      <div class="hint">Gõ như nhắn tin: <i>hôm qua đổ xăng 80k với ăn trưa 45k</i>, <i>nhận lương 15tr</i>. Bấm vào khoản đã ghi để sửa.</div>
+    </div>
+    ${shareCard}
+    ${lgNeon() ? '' : `<p class="muted small" style="margin:12px 4px 0">Sổ đang lưu trên máy này. Kết nối Neon trong Cài đặt để bot Telegram ghi được vào sổ.</p>`}
+
+    ${cats.length ? `<h2>Chi theo danh mục</h2>
+    <div class="clist">${cats.map(([id, amt]) => { const c = lgCat(id); return `
+      <div class="catrow"><span aria-hidden="true">${c.icon}</span><span class="nm">${esc(c.name)}</span>
+        <span class="v">${vnd(amt)}<small>${Math.round(amt / chi * 100)}%</small></span>
+        <span class="track"><span class="fill" style="width:${(amt / maxCat * 100).toFixed(1)}%"></span></span></div>`; }).join('')}
+    </div>` : ''}
+
+    <div class="dhead"><h2>Giao dịch</h2><div class="row"><button class="link" id="lgAdd">Thêm tay</button><button class="iconbtn" id="lgRefresh" aria-label="Tải lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div>
+    ${items.length ? `<div class="list">${Object.keys(groups).sort().reverse().map(d => `
+      <div class="datehead">${dayLabel(d)}</div>
+      ${groups[d].map(x => { const c = lgCat(x.cat); return `
+        <button class="tile" data-lg="${esc(x.id)}">
+          <span class="ico" style="background:${x.type === 'thu' ? 'var(--pos-soft)' : 'var(--surface-2)'}" aria-hidden="true">${c.icon}</span>
+          <div class="grow">
+            <div class="t ellipsis">${esc(x.note || c.name)}</div>
+            <div class="meta"><span class="ellipsis" style="flex:0 1 auto">${esc(c.name)}</span>${SRC[x.source] ? `<span class="tag">${SRC[x.source]}</span>` : ''}</div>
+          </div>
+          <div class="amt ${x.type === 'thu' ? 'pos' : ''}">${signed(x)}</div>
+        </button>`; }).join('')}`).join('')}</div>`
+    : `<div class="empty"><div class="big">📒</div>Chưa có khoản nào trong ${monthLabel(m).toLowerCase()}.</div>`}`;
+
+  const inp = $('#lgText');
+  const preview = () => {
+    LG.draft = inp.value;
+    const box = $('#lgPrev');
+    if (!P || !inp.value.trim()) { box.innerHTML = ''; return; }
+    const r = P.parseMessage(inp.value, { today:todayISO(), learned:LG.learned });
+    box.innerHTML = r.items.length ? r.items.map(x => { const c = lgCat(x.cat); return `
+      <div class="qitem"><span class="ico" style="background:var(--surface)">${c.icon}</span>
+        <span class="ellipsis">${esc(x.note || c.name)} · ${esc(c.name)} · ${esc(dayLabel(x.date))}</span><b class="${x.type === 'thu' ? 'pos' : ''}">${signed(x)}</b></div>`; }).join('')
+      : '<div class="muted small">Chưa thấy số tiền, thêm vd: 30k, 1tr2</div>';
+  };
+  inp.addEventListener('input', preview); preview();
+  $('#lgForm').onsubmit = ev => {
+    ev.preventDefault();
+    if (!P) return;
+    const r = P.parseMessage(inp.value, { today:todayISO(), learned:LG.learned });
+    if (!r.items.length) { toast('Chưa thấy số tiền'); inp.focus(); return; }
+    const list = r.items.map(x => ({ id:uid(), date:x.date, type:x.type, amount:x.amount, cat:x.cat, note:x.note, source:'app' }));
+    LG.draft = '';
+    const goMonth = list[0].date.slice(0, 7);
+    if (goMonth !== UI.month) UI.month = goMonth;
+    lgRun(() => lgSave(list), list.length > 1 ? `Đã ghi ${list.length} khoản` : `Đã ghi ${signed(list[0])} · ${lgCat(list[0].cat).name}`);
+  };
+  $$('[data-lg]', v).forEach(b => b.onclick = () => editLedger(b.dataset.lg));
+  $('#lgAdd').onclick = () => editLedger(null);
+  $('#lgRefresh').onclick = () => { LG.loaded = ''; render(); };
+  const sb = $('#lgShare');
+  if (sb) sb.onclick = () => {
+    const d = m === curMonth() ? todayISO() : `${m}-${pad(lastDay(m))}`;
+    lgRun(() => lgSave([{ id:'tp-' + m, date:shareItem ? shareItem.date : d, type:'chi', amount:share, cat:'nha-o', note:`Tiền phòng ${monthLabel(m).toLowerCase()}`, source:'tien-phong' }]), 'Đã ghi phần tiền phòng vào sổ');
+  };
+}
+
+function editLedger(id) {
+  if (!P) return;
+  const x = id ? LG.items.find(i => i.id === id) : null;
+  let type = x ? x.type : 'chi';
+  const catOpts = (t, sel) => P.CATS.filter(c => c.type === t).map(c => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${c.icon} ${esc(c.name)}</option>`).join('');
+  openSheet(x ? 'Sửa khoản' : 'Thêm khoản', `
+    <div class="seg" role="group" aria-label="Loại" style="margin-bottom:14px">
+      <button type="button" data-type="chi" aria-pressed="${type === 'chi'}">Khoản chi</button>
+      <button type="button" data-type="thu" aria-pressed="${type === 'thu'}">Khoản thu</button></div>
+    ${moneyField('amount', x ? x.amount : 0, 'Số tiền')}
+    <label class="f"><span>Ghi chú</span><input class="inp" name="note" value="${esc(x ? x.note : '')}" placeholder="vd: Cà phê Highlands" autocomplete="off"></label>
+    <div class="grid2">
+      <label class="f"><span>Danh mục</span><select class="inp" name="cat">${catOpts(type, x ? x.cat : P.defaultCat(type))}</select></label>
+      <label class="f"><span>Ngày</span><input class="inp" type="date" name="date" value="${esc(x ? x.date : defaultDate(UI.month))}"></label>
+    </div>
+    ${x && SRC[x.source] ? `<p class="muted small">Ghi từ ${SRC[x.source]}.</p>` : ''}
+    <p class="muted small">Đổi danh mục thì lần sau gặp ghi chú giống vậy, app và bot tự chọn danh mục này.</p>`,
+    [
+      ...(x ? [{ label:'Xoá', cls:'danger', run:() => { if (!confirm('Xoá khoản này khỏi sổ?')) return false; lgRun(() => lgDelete(x.id), 'Đã xoá'); } }] : []),
+      { label:x ? 'Lưu' : 'Thêm', cls:'primary', run:f => {
+        const amount = parseMoney(f.amount.value);
+        if (!amount || isNaN(amount)) { toast('Nhập số tiền'); f.amount.focus(); return false; }
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(f.date.value) ? f.date.value : todayISO();
+        const note = f.note.value.trim();
+        const obj = { id:x ? x.id : uid(), date, type, amount, cat:f.cat.value, note, source:x ? x.source : 'app' };
+        const learnIt = note && (!x || x.cat !== obj.cat) && P.guessCategory(note, type, LG.learned).id !== obj.cat;
+        if (date.slice(0, 7) !== UI.month) UI.month = date.slice(0, 7);
+        lgRun(async () => { await lgSave([obj]); if (learnIt) await lgLearn(note, obj.cat); }, x ? 'Đã lưu' : 'Đã thêm');
+      } },
+    ],
+    d => {
+      $$('[data-type]', d).forEach(b => b.onclick = () => {
+        type = b.dataset.type;
+        $$('[data-type]', d).forEach(o => o.setAttribute('aria-pressed', o === b));
+        d.querySelector('[name=cat]').innerHTML = catOpts(type, P.defaultCat(type));
+      });
+      const noteIn = d.querySelector('[name=note]'), catIn = d.querySelector('[name=cat]');
+      let touched = !!x;
+      catIn.addEventListener('change', () => { touched = true; });
+      noteIn.addEventListener('input', () => { if (!touched) catIn.value = P.guessCategory(noteIn.value, type, LG.learned).id; });
+      if (!x) setTimeout(() => d.querySelector('[name=amount]').focus(), 50);
+    });
+}
+
 /* ---------- Đồng bộ Neon ---------- */
 const NEON_MOD = 'https://cdn.jsdelivr.net/npm/@neondatabase/serverless@1/+esm';
 const ROW_ID = 'main';
@@ -1357,7 +1632,7 @@ async function connectNeon(url) {
   url = url.trim();
   if (!/^postgres(ql)?:\/\/[^@\s]+@[^/\s]+\/\S+$/.test(url)) throw new Error('Chuỗi kết nối phải có dạng postgresql://tên:mật-khẩu@host/tên-db');
   const prev = { ...L };
-  L.neonUrl = url; neonSql = null;
+  L.neonUrl = url; neonSql = null; LG.ready = false; LG.loaded = '';
   try {
     const sql = await getSql();
     await sql.query(Q_CREATE);
@@ -1391,9 +1666,14 @@ async function connectNeon(url) {
 function disconnectNeon() {
   clearTimeout(pushTimer);
   L = { neonUrl:'', rev:0, dirty:false, lastSync:0 }; neonSql = null; saveL();
+  LG.ready = false; LG.loaded = '';
   setSync('off');
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && L.neonUrl) pullNow(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !L.neonUrl) return;
+  pullNow();
+  if (UI.tab === 'ledger' && !$('#sheet').open) lgReload();   // lấy các khoản bot Telegram vừa ghi
+});
 window.addEventListener('online', () => { if (L.neonUrl) pullNow(); });
 
 /* ---------- Cài đặt ---------- */
@@ -1448,6 +1728,10 @@ function renderSettings(v) {
         <div class="hint">Lấy trong Neon ở nút Connect của project. Chuỗi chỉ lưu trong trình duyệt máy này, không nằm trên GitHub. API key Claude không được gửi lên Neon.</div></label>
       <div class="row"><button class="btn primary" id="neonOn">Kết nối</button><span id="neonMsg" class="small grow"></span></div>`}
     </div>
+
+    <h2>Bot Telegram cho sổ thu chi</h2>
+    <p class="sub">Nhắn cho bot như nhắn tin (vd: <i>cà phê 30k</i>), khoản đó tự vào tab Thu chi. Bot dùng chung database Neon với app nên cần kết nối Neon ở trên.</p>
+    <a class="btn" href="https://github.com/JayGalahad1918/chi-tieu-gia-dinh/blob/main/bot/README.md" target="_blank" rel="noopener">Hướng dẫn cài bot</a>
 
     <h2>Sao lưu</h2>
     <p class="sub">${L.neonUrl ? 'Ngoài Neon, bạn vẫn có thể xuất file sao lưu để giữ thêm một bản riêng.' : 'Dữ liệu nằm trong trình duyệt này. Xuất file sao lưu định kỳ để đổi máy hay xoá dữ liệu trình duyệt không bị mất.'}</p>
