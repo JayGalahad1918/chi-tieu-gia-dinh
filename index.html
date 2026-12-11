@@ -15,7 +15,7 @@
 :root{
   --bg:#F4F6FA; --surface:#FFFFFF; --surface-2:#EEF1F7; --ink:#1F2937; --muted:#6B7280;
   --line:#E5E8EF; --accent:#4C6FFF; --accent-soft:#E9EDFF; --accent-ink:#FFFFFF;
-  --pos:#0F9A63; --pos-soft:#E2F6EC; --neg:#E5484D; --neg-soft:#FDECEC;
+  --pos:#0F9A63; --pos-soft:#E2F6EC; --neg:#E5484D; --neg-soft:#FDECEC; --warn:#B45309; --warn-soft:#FEF3E2;
   --focus:#4C6FFF; --shadow:0 2px 12px rgba(31,41,55,.06);
   --r-lg:24px; --r-md:18px; --r-sm:12px;
   color-scheme:light;
@@ -23,18 +23,19 @@
 :root[data-theme="dark"]{
   --bg:#14171F; --surface:#1C2029; --surface-2:#262B36; --ink:#ECEFF4; --muted:#9AA3B2;
   --line:#2D3341; --accent:#8096FF; --accent-soft:#252C4A; --accent-ink:#0E1430;
-  --pos:#4CD39A; --pos-soft:#18332A; --neg:#FF7E82; --neg-soft:#3A2226;
+  --pos:#4CD39A; --pos-soft:#18332A; --neg:#FF7E82; --neg-soft:#3A2226; --warn:#F5B84B; --warn-soft:#3A2E1A;
   --focus:#8096FF; --shadow:none; color-scheme:dark;
 }
 @media (prefers-color-scheme: dark){
   :root[data-theme="auto"]{
     --bg:#14171F; --surface:#1C2029; --surface-2:#262B36; --ink:#ECEFF4; --muted:#9AA3B2;
     --line:#2D3341; --accent:#8096FF; --accent-soft:#252C4A; --accent-ink:#0E1430;
-    --pos:#4CD39A; --pos-soft:#18332A; --neg:#FF7E82; --neg-soft:#3A2226;
+    --pos:#4CD39A; --pos-soft:#18332A; --neg:#FF7E82; --neg-soft:#3A2226; --warn:#F5B84B; --warn-soft:#3A2E1A;
     --focus:#8096FF; --shadow:none; color-scheme:dark;
   }
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{
   background:var(--bg); color:var(--ink);
@@ -55,11 +56,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 .logo{position:relative;display:inline-flex}
 .syncdot{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:999px;border:2.5px solid var(--bg)}
 .month{display:flex;align-items:center;gap:4px;background:var(--surface);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
-.month b{font-weight:700;font-size:14px;min-width:104px;text-align:center;white-space:nowrap}
+.mlabel{border:0;background:none;font-weight:700;font-size:14px;min-width:112px;white-space:nowrap;cursor:pointer;padding:6px 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.mlabel svg{width:14px;height:14px;opacity:.6}
+.mlabel:hover{background:var(--surface-2)}
+.month.away .mlabel{color:var(--warn)}
+.today{border:0;background:var(--warn-soft);color:var(--warn);font-weight:700;font-size:13px;border-radius:999px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.ptitle{display:none}
+.side-brand{display:none}
 .brand{white-space:nowrap;min-width:0}
 @media (max-width:390px){
   .brand{font-size:16px;gap:7px}
-  .month b{min-width:0;font-size:13px;padding:0 2px}
+  .mlabel{min-width:0;font-size:13px;padding:6px 2px}
+  .mlabel svg{display:none}
+  .today{padding:7px 10px;font-size:12px}
+  .top.away .bname{display:none}
   .iconbtn{width:30px;height:30px}
 }
 .iconbtn{width:34px;height:34px;border-radius:999px;border:0;background:var(--surface-2);display:grid;place-items:center;cursor:pointer}
@@ -67,8 +77,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* bottom nav */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);box-shadow:0 -4px 20px rgba(31,41,55,.06);padding-bottom:env(safe-area-inset-bottom)}
-.tabs .wrap{display:grid;grid-template-columns:repeat(6,1fr);padding:6px 2px}
-.tab{border:0;background:none;padding:6px 1px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;white-space:nowrap;color:var(--muted);cursor:pointer;border-radius:16px}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px}
+.tab{border:0;background:none;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;white-space:nowrap;color:var(--muted);cursor:pointer;border-radius:16px}
 .tab svg{width:22px;height:22px}
 .tab[aria-current="page"]{color:var(--accent);font-weight:700;background:var(--accent-soft)}
 
@@ -181,7 +191,7 @@ h2:first-child{margin-top:4px}
 .empty .btn{margin-top:14px}
 
 /* forms */
-label.f{display:block;margin-bottom:14px}
+label.f,div.f{display:block;margin-bottom:14px}
 label.f > span{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
 .inp{width:100%;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r-sm);padding:10px 12px;min-height:46px}
 .inp:focus{border-color:var(--accent);outline:none}
@@ -268,6 +278,52 @@ input[type=date].inp,input[type=month].inp{min-width:0;appearance:none;-webkit-a
 .share .txt{flex:1;min-width:0;font-size:13.5px;color:var(--muted);line-height:1.35}
 .share .txt b{display:block;color:var(--ink);font-size:16px}
 .tag{font-size:11.5px;font-weight:600;border-radius:999px;padding:1px 7px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+/* bố cục, chọn tháng, dòng gọn */
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px}
+.cols > .col + .col > h2:first-child,.cols > .col + .col > .dhead:first-child{margin-top:26px}
+.cols > .col + .col > .dhead:first-child h2{margin-top:0}
+.back{display:inline-flex;align-items:center;gap:2px;background:none;border:0;color:var(--accent);font-weight:600;cursor:pointer;padding:4px 0;margin:0 0 4px -4px}
+.back svg{width:18px;height:18px}
+.yearbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.yearbar b{font-size:17px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mcell{position:relative;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:13px 4px;font-weight:600;cursor:pointer;color:inherit}
+.mcell.now{border-color:var(--accent);color:var(--accent)}
+.mcell[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mcell .has{position:absolute;top:7px;right:9px;width:7px;height:7px;border-radius:999px;background:var(--pos)}
+.mcell[aria-pressed="true"] .has{background:var(--accent-ink)}
+.mlegend{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin-top:12px}
+.mlegend span{display:inline-flex;align-items:center;gap:6px}
+.rrow{cursor:pointer}
+.rrow.off{opacity:.5}
+.rrow.off b{text-decoration:line-through}
+.rrow .switch{margin-left:4px}
+.xfer .acts{display:flex;gap:6px;flex:none}
+.xfer .acts .iconbtn{width:36px;height:36px}
+.xfer .acts .iconbtn[aria-pressed="true"]{background:var(--pos-soft);color:var(--pos)}
+.xfer.done{opacity:.6}
+.xfer.done .txt b{text-decoration:line-through}
+@media (min-width:900px){
+  body{padding-bottom:24px;padding-left:236px}
+  .wrap{max-width:1160px;padding:0 32px}
+  .top .wrap{height:76px}
+  .top .logo{display:none}
+  .bname{display:none}
+  .ptitle{display:inline;font-size:24px;letter-spacing:-.02em}
+  .tabs{right:auto;top:0;width:236px;box-shadow:none;border-right:1px solid var(--line);padding:18px 14px}
+  .tabs .wrap{display:flex;flex-direction:column;gap:4px;padding:0;max-width:none}
+  .side-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em;padding:6px 10px 22px}
+  .side-brand img{width:32px;height:32px;border-radius:10px;display:block}
+  .side-brand .syncdot{border-color:var(--surface)}
+  .tab{flex-direction:row;gap:12px;font-size:15px;padding:11px 14px;border-radius:14px}
+  .tab svg{width:21px;height:21px}
+  .tab:hover{background:var(--surface-2)}
+  .tab[aria-current="page"]:hover{background:var(--accent-soft)}
+  .cols{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:start}
+  .cols > .col + .col > h2:first-child,.cols > .col + .col > .dhead:first-child{margin-top:4px}
+  #view.solo > *{max-width:760px}
+  #toast{bottom:32px;left:calc(50% + 118px)}
+}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion: reduce){#toast,.switch,.switch::after{transition:none}}
@@ -277,11 +333,12 @@ input[type=date].inp,input[type=month].inp{min-width:0;appearance:none;-webkit-a
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="brand"><span class="logo"><img src="icon.svg" alt=""><span id="syncDot" class="syncdot" hidden></span></span>Chi tiêu nhà</div>
+    <div class="brand"><span class="logo"><img src="icon.svg" alt=""><span class="syncdot" hidden></span></span><span class="bname">Chi tiêu nhà</span><span class="ptitle" id="pTitle"></span></div>
+    <button class="today" id="mToday" hidden>Về tháng này</button>
     <div class="month" id="monthBox">
-      <button class="iconbtn" id="mPrev" aria-label="Tháng trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <b id="mLabel"></b>
-      <button class="iconbtn" id="mNext" aria-label="Tháng sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+      <button class="iconbtn" id="mPrev" aria-label="Tháng trước" title="Tháng trước (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="mlabel" id="mLabel" aria-haspopup="dialog" title="Chọn tháng"><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="iconbtn" id="mNext" aria-label="Tháng sau" title="Tháng sau (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
   </div>
 </header>
@@ -290,12 +347,11 @@ input[type=date].inp,input[type=month].inp{min-width:0;appearance:none;-webkit-a
 
 <nav class="tabs" aria-label="Mục chính">
   <div class="wrap">
+    <div class="side-brand"><span class="logo"><img src="icon.svg" alt=""><span class="syncdot" hidden></span></span>Chi tiêu nhà</div>
     <button class="tab" data-tab="summary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Tổng kết</button>
     <button class="tab" data-tab="expenses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Khoản chi</button>
     <button class="tab" data-tab="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12v4"/><path d="M4 7v11a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-2z"/><circle cx="16" cy="14.5" r="1.3"/></svg>Thu chi</button>
-    <button class="tab" data-tab="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>Đọc ảnh</button>
-    <button class="tab" data-tab="cost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.2 1.7 3 2 3 .9 3 2.1-1.3 1.9-3 1.9c-1.5 0-2.6-.6-3.1-1.6M12 6.5V8M12 16v1.5"/></svg>Chi phí AI</button>
-    <button class="tab" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3 3-4.6 6-4.6s5.4 1.6 6 4.6"/><path d="M17 7.5h4M19 5.5v4"/></svg>Cài đặt</button>
+    <button class="tab" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Cài đặt</button>
   </div>
 </nav>
 
@@ -542,17 +598,102 @@ function applyTheme() {
 const nameOf = id => { const m = memberById(id); return m ? m.name + (m.to ? ' (đã xoá)' : '') : 'Chưa chọn'; };
 
 function render() {
-  $('#mLabel').textContent = monthLabel(UI.month);
-  $('#monthBox').style.visibility = (UI.tab === 'cost' || UI.tab === 'settings') ? 'hidden' : 'visible';
-  $$('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === UI.tab ? 'page' : 'false'));
+  const usesMonth = !NO_MONTH.has(UI.tab);
+  $('#mLabel span').textContent = monthLabel(UI.month);
+  $('#monthBox').hidden = !usesMonth;
+  $('#monthBox').classList.toggle('away', UI.month !== curMonth());
+  $('#mToday').hidden = !usesMonth || UI.month === curMonth();
+  $('.top').classList.toggle('away', !$('#mToday').hidden);
+  $('#pTitle').textContent = TITLES[UI.tab];
+  const parent = PARENT[UI.tab] || UI.tab;
+  $$('.tab').forEach(b => b.setAttribute('aria-current', b.dataset.tab === parent ? 'page' : 'false'));
   const v = $('#view');
+  v.classList.toggle('solo', !!PARENT[UI.tab]);
   ({ summary:renderSummary, expenses:renderExpenses, ledger:renderLedger, ai:renderAI, cost:renderCost, settings:renderSettings })[UI.tab](v);
+  if (PARENT[UI.tab]) {   // Đọc ảnh, Chi phí AI: trang con, có nút quay lại
+    v.insertAdjacentHTML('afterbegin', `<button class="back" id="backBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>${TITLES[PARENT[UI.tab]]}</button>`);
+    $('#backBtn').onclick = () => go(PARENT[UI.tab]);
+  }
 }
+const NO_MONTH = new Set(['cost', 'settings']);
+const PARENT = { ai:'expenses', cost:'settings' };
+const TITLES = { summary:'Tổng kết', expenses:'Khoản chi', ledger:'Sổ thu chi', ai:'Đọc từ ảnh chụp', cost:'Chi phí AI', settings:'Cài đặt' };
+function setMonth(m) { if (m === UI.month) return; UI.month = m; render(); }
 function go(tab) { UI.tab = tab; render(); window.scrollTo(0, 0); }
 
 $$('.tab').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
-$('#mPrev').addEventListener('click', () => { UI.month = addMonth(UI.month, -1); render(); });
-$('#mNext').addEventListener('click', () => { UI.month = addMonth(UI.month, 1); render(); });
+$('#mPrev').addEventListener('click', () => setMonth(addMonth(UI.month, -1)));
+$('#mNext').addEventListener('click', () => setMonth(addMonth(UI.month, 1)));
+$('#mToday').addEventListener('click', () => setMonth(curMonth()));
+$('#mLabel').addEventListener('click', () => openMonthPicker());
+/* Phím ← → đổi tháng (khi không gõ vào ô nhập) */
+document.addEventListener('keydown', e => {
+  if (NO_MONTH.has(UI.tab) || $('#sheet').open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) return;
+  if (e.key === 'ArrowLeft') setMonth(addMonth(UI.month, -1));
+  else if (e.key === 'ArrowRight') setMonth(addMonth(UI.month, 1));
+});
+/* Vuốt ngang trên điện thoại để đổi tháng */
+(() => {
+  let x0 = null, y0 = 0, t0 = 0;
+  const view = $('#view');
+  view.addEventListener('touchstart', e => {
+    const el = e.target;
+    if (e.touches.length !== 1 || el.closest('input,textarea,select,.scroll-x,.seg,.chips')) { x0 = null; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+  }, { passive:true });
+  view.addEventListener('touchend', e => {
+    if (x0 === null || NO_MONTH.has(UI.tab)) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - t0 > 600) return;
+    setMonth(addMonth(UI.month, dx < 0 ? 1 : -1));
+    toast(monthLabel(UI.month));
+  }, { passive:true });
+})();
+
+/** Bảng chọn tháng: 12 tháng của một năm, chấm xanh = tháng đã có dữ liệu */
+function dataMonths() {
+  const set = new Set(S.expenses.map(e => e.month));
+  for (const x of lgLocal.items) set.add(x.date.slice(0, 7));
+  for (const m of LG.months || []) set.add(m);
+  return set;
+}
+function openMonthPicker() {
+  let year = Number(UI.month.slice(0, 4));
+  const cur = curMonth();
+  openSheet('Chọn tháng', `
+    <div class="yearbar">
+      <button type="button" class="iconbtn" data-y="-1" aria-label="Năm trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <b id="pyLabel"></b>
+      <button type="button" class="iconbtn" data-y="1" aria-label="Năm sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+    <div class="mgrid" id="pyGrid"></div>
+    <div class="mlegend"><span><span class="dot" style="width:7px;height:7px;background:var(--pos)"></span>Đã có khoản chi hoặc thu</span><span><span class="dot" style="width:10px;height:10px;border:1.5px solid var(--accent)"></span>Tháng hiện tại</span></div>`,
+    cur !== UI.month ? [{ label:'Về tháng này', cls:'primary', run:() => setMonth(cur) }] : [],
+    d => {
+      const paint = () => {
+        const has = dataMonths();
+        $('#pyLabel', d).textContent = 'Năm ' + year;
+        $('#pyGrid', d).innerHTML = Array.from({ length:12 }, (_, i) => {
+          const m = `${year}-${pad(i + 1)}`;
+          return `<button type="button" class="mcell ${m === cur ? 'now' : ''}" data-m="${m}" aria-pressed="${m === UI.month}">Tháng ${i + 1}${has.has(m) ? '<span class="has" aria-label="có dữ liệu"></span>' : ''}</button>`;
+        }).join('');
+        $$('[data-m]', d).forEach(b => b.onclick = () => { d.close(); setMonth(b.dataset.m); });
+      };
+      $$('[data-y]', d).forEach(b => b.onclick = () => { year += Number(b.dataset.y); paint(); });
+      paint();
+      if (L.neonUrl && !LG.monthsLoaded) lgMonths().then(() => { if (d.open) paint(); });
+    });
+}
+/** Chọn tháng trong form: danh sách tiếng Việt thay cho ô month của trình duyệt */
+function monthSelect(attr, value) {
+  const hi = [value, addMonth(curMonth(), 2)].sort().pop();
+  const out = [];
+  for (let m = hi, i = 0; i < 30; i++, m = addMonth(m, -1)) out.push(m);
+  if (!out.includes(value)) out.push(value);
+  return `<select class="inp" ${attr}>${out.map(m => `<option value="${m}" ${m === value ? 'selected' : ''}>${monthLabel(m)}${m === curMonth() ? ' (tháng này)' : ''}</option>`).join('')}</select>`;
+}
 
 /* ---------- Tổng kết ---------- */
 function renderSummary(v) {
@@ -567,7 +708,9 @@ function renderSummary(v) {
   const n = act.length || 1;
   const paidRows = rows.filter(r => r.paid > 0);
   const maxV = Math.max(1, ...rows.map(r => Math.max(r.paid, r.owe)));
-  v.innerHTML = `
+  const paidMap = monthData(m).paid || {};
+  const xkey = t => `${t.from.id}>${t.to.id}:${t.amt}`;
+  v.innerHTML = `<div class="cols"><div class="col">
     <section class="hero">
       <div class="lbl">Tổng chi ${monthLabel(m).toLowerCase()}</div>
       <div class="total">${vnd(total)}</div>
@@ -581,11 +724,15 @@ function renderSummary(v) {
 
     <h2>Ai chuyển cho ai</h2>
     ${transfers.length ? `<div class="list">${transfers.map(t => `
-      <div class="xfer">
+      <div class="xfer ${paidMap[xkey(t)] ? 'done' : ''}">
         ${avEl(t.from, 'lg')}
         <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         ${avEl(t.to, 'lg')}
-        <div class="txt"><b>${vnd(t.amt)}</b>${esc(t.from.name)} chuyển cho ${esc(t.to.name)}</div>
+        <div class="txt"><b>${vnd(t.amt)}</b>${esc(t.from.name)} chuyển cho ${esc(t.to.name)}${paidMap[xkey(t)] ? ' · đã chuyển' : ''}</div>
+        <div class="acts">
+          <button class="iconbtn" data-xcopy="${t.amt}" aria-label="Chép số tiền ${num(t.amt)}" title="Chép số tiền"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          <button class="iconbtn" data-xpaid="${esc(xkey(t))}" aria-pressed="${!!paidMap[xkey(t)]}" aria-label="Đánh dấu đã chuyển" title="Đã chuyển"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        </div>
       </div>`).join('')}</div>`
     : `<div class="empty"><div class="big">${total ? '🤝' : '🌱'}</div>${total ? 'Mọi người đã chi ngang nhau, không ai nợ ai.' : 'Tháng này chưa có khoản chi nào.'}</div>`}
 
@@ -601,14 +748,24 @@ function renderSummary(v) {
       </div>`).join('')}
     </div>
 
-    ${detailList(m)}
-
     <div class="btnrow two" style="margin-top:18px">
       <button class="btn primary" id="copySum" ${total ? '' : 'disabled'}>Sao chép tổng kết</button>
       <button class="btn" data-go="expenses">Xem khoản chi</button>
-    </div>`;
+    </div>
+    </div><div class="col">
+    ${detailList(m)}
+    </div></div>`;
   v.querySelector('[data-go]').onclick = () => go('expenses');
   $('#copySum').onclick = () => copyText(summaryText(m));
+  $$('[data-xcopy]', v).forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.xcopy); toast('Đã chép ' + vnd(Number(b.dataset.xcopy))); }
+    catch { toast(vnd(Number(b.dataset.xcopy))); }
+  });
+  $$('[data-xpaid]', v).forEach(b => b.onclick = () => {
+    const md = monthData(m); md.paid ||= {};
+    if (md.paid[b.dataset.xpaid]) delete md.paid[b.dataset.xpaid]; else md.paid[b.dataset.xpaid] = Date.now();
+    save(); render();
+  });
   $$('.crow[data-exp]', v).forEach(b => b.onclick = () => editExpense(b.dataset.exp));
   $$('.crow[data-rec]', v).forEach(b => b.onclick = () => editRec(b.dataset.rec));
   $$('[data-dsort]', v).forEach(b => b.onclick = () => { S.settings.detailSort = b.dataset.dsort; save(); render(); });
@@ -672,20 +829,22 @@ function renderExpenses(v) {
   const groups = {};
   for (const e of exps) (groups[e.date || ''] ||= []).push(e);
 
-  v.innerHTML = `
+  v.innerHTML = `<div class="cols"><div class="col">
     <h2>Định kỳ</h2>
-    <p class="sub">${recs.length ? `Gạt tắt khoản nào tháng này không có. Bấm vào khoản để sửa. Đang tính ${vnd(recOn)}.` : 'Thêm tiền nhà, phí quản lý, internet… một lần, các tháng sau tự có.'}</p>
-    ${recs.length ? `<div class="list">${recs.map(r => `
-      <div class="tile ${r.on ? '' : 'off'}" data-rec="${r.tpl.id}" role="button" tabindex="0">
-        ${icoEl(r.tpl.name)}
+    <p class="sub">${recs.length ? `Gạt tắt khoản nào tháng này không có. Bấm vào khoản để sửa.` : 'Thêm tiền nhà, phí quản lý, internet… một lần, các tháng sau tự có.'}</p>
+    ${recs.length ? `<div class="clist">${recs.map(r => `
+      <div class="crow rrow ${r.on ? '' : 'off'}" data-rec="${r.tpl.id}" role="button" tabindex="0">
+        ${icoEl(r.tpl.name, 'sm')}
         <div class="grow">
-          <div class="t ellipsis">${esc(r.tpl.name)}</div>
-          <div class="t2">${vnd(r.amount)}</div>
-          <div class="meta">${avEl(memberById(r.payerId), 'sm')}<span class="ellipsis">${esc(nameOf(r.payerId))} trả${r.day ? ` ngày ${Math.min(r.day, lastDay(m))}` : ''}${r.parts ? `, chia ${esc(r.parts.map(nameOf).join(', '))}` : ''}</span></div>
+          <div class="cn ellipsis">${esc(r.tpl.name)}</div>
+          <div class="cm"><span class="dot" style="width:7px;height:7px;background:${esc(memberById(r.payerId) ? memberById(r.payerId).color : 'var(--line)')}"></span><span class="ellipsis">${esc(nameOf(r.payerId))} trả${r.day ? ` ngày ${Math.min(r.day, lastDay(m))}` : ''}${r.parts ? `, chia ${esc(r.parts.map(nameOf).join(', '))}` : ''}</span></div>
         </div>
+        <b>${vnd(r.amount)}</b>
         <input type="checkbox" class="switch" data-toggle="${r.tpl.id}" ${r.on ? 'checked' : ''} aria-label="Tính ${esc(r.tpl.name)} vào tháng này">
-      </div>`).join('')}</div>` : ''}
+      </div>`).join('')}
+      <div class="ctotal"><span>Đang tính</span><span>${vnd(recOn)}</span></div></div>` : ''}
     <button class="btn soft" id="manageRec" style="margin-top:10px">Thêm khoản định kỳ</button>
+    </div><div class="col">
 
     <h2>Phát sinh</h2>
     <div class="btnrow two" style="margin-bottom:12px">
@@ -704,7 +863,8 @@ function renderExpenses(v) {
           <div class="amt">${vnd(e.amount)}</div>
         </button>`).join('')}`).join('')}</div>
       <p class="muted small" style="margin:10px 4px 0">Tổng phát sinh ${vnd(expSum)}</p>`
-    : `<div class="empty"><div class="big">🛒</div>Chưa có khoản phát sinh trong ${monthLabel(m).toLowerCase()}.</div>`}`;
+    : `<div class="empty"><div class="big">🛒</div>Chưa có khoản phát sinh trong ${monthLabel(m).toLowerCase()}.</div>`}
+    </div></div>`;
 
   $$('[data-toggle]', v).forEach(c => {
     c.addEventListener('click', ev => ev.stopPropagation());
@@ -728,8 +888,9 @@ function needMembers() {
   toast('Thêm thành viên trước đã'); go('settings'); return true;
 }
 function payerSelect(name, value, members) {
-  return `<select class="inp" name="${name}">${value ? '' : '<option value="">Chọn người chi</option>'}${members.map(x => `<option value="${x.id}" ${x.id === value ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`;
+  return `<input type="hidden" name="${name}" value="${esc(value || '')}"><div class="chips" role="radiogroup">${members.map(x => `<button type="button" class="chip" role="radio" data-payer="${x.id}" aria-pressed="${x.id === value}" aria-checked="${x.id === value}">${avEl(x, 'sm')}${esc(x.name)}</button>`).join('')}</div>`;
 }
+const fieldBox = (label, html) => `<div class="f"><span style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">${label}</span>${html}</div>`;
 function moneyField(name, value, label) {
   return `<label class="f"><span>${label}</span><input class="inp" name="${name}" inputmode="text" autocomplete="off" placeholder="vd: 250k, 1tr5, 3.500.000" value="${value ? num(value) : ''}" data-money><div class="hint"></div></label>`;
 }
@@ -756,6 +917,11 @@ function openSheet(title, body, actions, onReady) {
   $('[data-close]', d).onclick = () => d.close();
   (actions || []).forEach((a, i) => $(`[data-act="${i}"]`, d).onclick = () => { const r = a.run ? a.run($('#sheetForm')) : true; if (r !== false) d.close(); });
   wireMoney(d);
+  $$('[data-payer]', d).forEach(b => b.onclick = () => {
+    const box = b.parentElement;
+    box.previousElementSibling.value = b.dataset.payer;
+    $$('[data-payer]', box).forEach(o => { o.setAttribute('aria-pressed', o === b); o.setAttribute('aria-checked', o === b); });
+  });
   if (onReady) onReady(d);
   d.showModal();
 }
@@ -772,9 +938,9 @@ function editExpense(id) {
   openSheet(e ? 'Sửa khoản chi' : 'Thêm khoản chi', `
     <label class="f"><span>Nội dung</span><input class="inp" name="desc" placeholder="vd: Đi chợ, mua nước giặt" value="${esc(e ? e.desc : '')}" autocomplete="off"></label>
     ${moneyField('amount', e ? e.amount : 0, 'Số tiền')}
-    <label class="f"><span>Ai trả</span>${payerSelect('payer', payer, pool)}</label>
+    ${fieldBox('Ai trả', payerSelect('payer', payer, pool))}
     <div class="grid2">
-      <label class="f"><span>Tính vào tháng</span><input class="inp" type="month" name="month" value="${esc(m)}" required></label>
+      <label class="f"><span>Tính vào tháng</span>${monthSelect('name="month"', m)}</label>
       <label class="f"><span>Ngày trả</span><input class="inp" type="date" name="date" value="${esc(e ? e.date : todayISO())}"></label>
     </div>
     <div class="f"><span style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Chia đều cho</span>
@@ -818,10 +984,8 @@ function editRec(id) {
   openSheet(t ? 'Sửa khoản định kỳ' : 'Thêm khoản định kỳ', `
     <label class="f"><span>Tên khoản</span><input class="inp" name="name" placeholder="vd: Tiền nhà, Internet, Phí quản lý" value="${esc(t ? t.name : '')}" autocomplete="off"></label>
     ${moneyField('amount', r ? r.amount : 0, 'Số tiền mỗi tháng')}
-    <div class="grid2">
-      <label class="f"><span>Ai trả</span>${payerSelect('payer', payer, pool)}</label>
-      <label class="f"><span>Trả vào ngày</span><input class="inp" name="day" type="number" inputmode="numeric" min="1" max="31" placeholder="vd: 5" value="${r && r.day ? r.day : ''}"></label>
-    </div>
+    ${fieldBox('Ai trả', payerSelect('payer', payer, pool))}
+    <label class="f"><span>Trả vào ngày (không bắt buộc)</span><input class="inp" name="day" type="number" inputmode="numeric" min="1" max="31" placeholder="vd: 5" value="${r && r.day ? r.day : ''}"></label>
     <div class="f"><span style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Chia đều cho</span>
       <div class="chips">${pool.map(x => `<button type="button" class="chip" data-part="${x.id}" aria-pressed="${sel.has(x.id)}">${avEl(x, 'sm')}${esc(x.name)}</button>`).join('')}</div>
       <div class="hint" id="partHint"></div>
@@ -1112,7 +1276,7 @@ function renderReview(r) {
   return `
     <h2>Xem lại trước khi lưu</h2>
     <div class="panel pad" style="margin-bottom:10px">
-      <label class="f" style="margin:0"><span>Tính tất cả vào tháng</span><input class="inp" type="month" id="rvMonth" value="${esc(r.month || UI.month)}"></label>
+      <label class="f" style="margin:0"><span>Tính tất cả vào tháng</span>${monthSelect('id="rvMonth"', r.month || UI.month)}</label>
       <div class="hint">Ngày trả của từng khoản vẫn giữ riêng. Hoá đơn tháng cũ trả trễ thì chọn tháng cũ ở đây.</div>
     </div>
     ${r.note ? `<div class="notice" style="margin-bottom:10px">${esc(r.note)}</div>` : ''}
@@ -1241,7 +1405,7 @@ import('./sotc/parse.js').then(m => { P = m; if (UI.tab === 'ledger') render(); 
   .catch(e => { console.warn(e); LG.err = 'Không tải được bộ đọc tin nhắn (sotc/parse.js)'; if (UI.tab === 'ledger') render(); });
 
 const LG_KEY = 'ctgd.sotc';
-const LG = { items:[], learned:{}, loaded:'', loading:false, err:'', ready:false, draft:'' };
+const LG = { items:[], learned:{}, loaded:'', loading:false, err:'', ready:false, draft:'', months:[], monthsLoaded:false };
 let lgLocal = (() => {
   const d = { items:[], learned:{} };
   try { return Object.assign(d, JSON.parse(localStorage.getItem(LG_KEY) || '{}')); } catch { return d; }
@@ -1298,8 +1462,16 @@ async function lgLoad(month) {
   } catch (e) { LG.err = errText(e); LG.loaded = month; }
   finally { LG.loading = false; }
 }
+async function lgMonths() {
+  try {
+    const sql = await lgEnsure();
+    const r = await sql.query("select distinct to_char(ngay, 'YYYY-MM') as m from so_thu_chi");
+    LG.months = r.map(x => x.m); LG.monthsLoaded = true;
+  } catch {}
+}
 async function lgReload() { await lgLoad(UI.month); if (UI.tab === 'ledger' && !$('#sheet').open) render(); }
 async function lgSave(list) {
+  for (const x of list) if (!LG.months.includes(x.date.slice(0, 7))) LG.months.push(x.date.slice(0, 7));
   if (lgNeon()) { const sql = await lgEnsure(); for (const x of list) await sql.query(LQ_UPSERT, toParams(x)); }
   else {
     for (const x of list) {
@@ -1368,7 +1540,7 @@ function renderLedger(v) {
         ${shareItem && shareItem.amount === share ? '<span class="pill pos">Đã ghi</span>' : `<button class="btn soft" id="lgShare">${shareItem ? 'Cập nhật' : 'Ghi vào sổ'}</button>`}
       </div>` : '';
 
-  v.innerHTML = `
+  v.innerHTML = `<div class="cols"><div class="col">
     ${LG.err ? `<div class="notice err" style="margin-bottom:12px">${esc(LG.err)}</div>` : ''}
     <section class="hero lg">
       <div class="lbl">Còn lại ${monthLabel(m).toLowerCase()}</div>
@@ -1394,7 +1566,7 @@ function renderLedger(v) {
         <span class="v">${vnd(amt)}<small>${Math.round(amt / chi * 100)}%</small></span>
         <span class="track"><span class="fill" style="width:${(amt / maxCat * 100).toFixed(1)}%"></span></span></div>`; }).join('')}
     </div>` : ''}
-
+    </div><div class="col">
     <div class="dhead"><h2>Giao dịch</h2><div class="row"><button class="link" id="lgAdd">Thêm tay</button><button class="iconbtn" id="lgRefresh" aria-label="Tải lại"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div></div>
     ${items.length ? `<div class="list">${Object.keys(groups).sort().reverse().map(d => `
       <div class="datehead">${dayLabel(d)}</div>
@@ -1407,7 +1579,8 @@ function renderLedger(v) {
           </div>
           <div class="amt ${x.type === 'thu' ? 'pos' : ''}">${signed(x)}</div>
         </button>`; }).join('')}`).join('')}</div>`
-    : `<div class="empty"><div class="big">📒</div>Chưa có khoản nào trong ${monthLabel(m).toLowerCase()}.</div>`}`;
+    : `<div class="empty"><div class="big">📒</div>Chưa có khoản nào trong ${monthLabel(m).toLowerCase()}.</div>`}
+    </div></div>`;
 
   const inp = $('#lgText');
   const preview = () => {
@@ -1546,8 +1719,7 @@ function syncLabel() {
 }
 function paintSync() {
   const color = { ok:'var(--pos)', pending:'#E8A33D', saving:'#E8A33D', error:'var(--neg)' }[UI.sync];
-  const dot = $('#syncDot');
-  if (dot) { dot.hidden = !L.neonUrl; dot.style.background = color || 'var(--line)'; dot.title = syncLabel(); }
+  $$('.syncdot').forEach(dot => { dot.hidden = !L.neonUrl; dot.style.background = color || 'var(--line)'; dot.title = syncLabel(); });
   const st = $('#neonStatus');
   if (st) { st.textContent = syncLabel(); st.style.color = UI.sync === 'error' ? 'var(--neg)' : ''; }
   const sd = $('#neonDot'); if (sd) sd.style.background = color || 'var(--line)';
@@ -1680,7 +1852,7 @@ window.addEventListener('online', () => { if (L.neonUrl) pullNow(); });
 function renderSettings(v) {
   const s = S.settings;
   const mem = currentMembers();
-  v.innerHTML = `
+  v.innerHTML = `<div class="cols"><div class="col">
     <h2>Thành viên</h2>
     <p class="sub">Mọi khoản chi chia đều cho những người trong danh sách.</p>
     <div class="list">${mem.length ? mem.map(x => `
@@ -1691,6 +1863,30 @@ function renderSettings(v) {
     <h2>Giao diện</h2>
     <div class="seg" role="group" aria-label="Chế độ màu">${[['light', 'Sáng'], ['dark', 'Tối'], ['auto', 'Theo máy']].map(([k, l]) => `<button type="button" data-theme-opt="${k}" aria-pressed="${(s.theme || 'light') === k}">${l}</button>`).join('')}</div>
 
+    <h2>Lưu trên Neon</h2>
+    <p class="sub">${L.neonUrl ? 'Mỗi lần sửa, dữ liệu tự lưu lên Neon. Mở app trên máy khác, kết nối cùng chuỗi là thấy cùng dữ liệu.' : 'Kết nối Neon để dữ liệu không mất khi đổi máy và dùng được trên nhiều thiết bị.'}</p>
+    <div class="panel pad">${L.neonUrl ? `
+      <div class="row"><span class="dot" id="neonDot"></span><span id="neonStatus" class="grow small"></span></div>
+      <div class="muted small" style="margin:6px 0 14px">Máy chủ: ${esc(neonHost(L.neonUrl))}</div>
+      <div class="btnrow"><button class="btn" id="neonSync">Đồng bộ ngay</button><button class="btn danger" id="neonOff">Ngắt kết nối</button></div>` : `
+      <label class="f"><span>Chuỗi kết nối</span>
+        <input class="inp" id="neonUrl" type="password" placeholder="postgresql://…@ep-….neon.tech/neondb?sslmode=require" autocomplete="off" spellcheck="false">
+        <div class="hint">Lấy trong Neon ở nút Connect của project. Chuỗi chỉ lưu trong trình duyệt máy này, không nằm trên GitHub. API key Claude không được gửi lên Neon.</div></label>
+      <div class="row"><button class="btn primary" id="neonOn">Kết nối</button><span id="neonMsg" class="small grow"></span></div>`}
+    </div>
+
+    <h2>Bot Telegram cho sổ thu chi</h2>
+    <p class="sub">Nhắn cho bot như nhắn tin (vd: <i>cà phê 30k</i>), khoản đó tự vào tab Thu chi. Bot dùng chung database Neon với app nên cần kết nối Neon ở trên.</p>
+    <a class="btn" href="https://github.com/JayGalahad1918/chi-tieu-gia-dinh/blob/main/bot/README.md" target="_blank" rel="noopener">Hướng dẫn cài bot</a>
+
+    <h2>Sao lưu</h2>
+    <p class="sub">${L.neonUrl ? 'Ngoài Neon, bạn vẫn có thể xuất file sao lưu để giữ thêm một bản riêng.' : 'Dữ liệu nằm trong trình duyệt này. Xuất file sao lưu định kỳ để đổi máy hay xoá dữ liệu trình duyệt không bị mất.'}</p>
+    <div class="btnrow">
+      <button class="btn" id="exportBtn">Xuất file sao lưu</button>
+      <button class="btn" id="importBtn">Nhập từ file</button>
+      <button class="btn danger" id="wipeBtn">Xoá hết dữ liệu</button>
+    </div>
+    </div><div class="col">
     <h2>Đọc ảnh bằng Claude</h2>
     <div class="panel pad">
       <label class="f"><span>API key</span>
@@ -1717,29 +1913,11 @@ function renderSettings(v) {
     <label class="f" style="margin-top:12px"><span>Tỷ giá (đồng cho 1 USD)</span><input class="inp" id="rate" type="number" min="1" value="${s.rate}"></label>
     <button class="link" id="resetPrices">Về giá mặc định</button>
 
-    <h2>Lưu trên Neon</h2>
-    <p class="sub">${L.neonUrl ? 'Mỗi lần sửa, dữ liệu tự lưu lên Neon. Mở app trên máy khác, kết nối cùng chuỗi là thấy cùng dữ liệu.' : 'Kết nối Neon để dữ liệu không mất khi đổi máy và dùng được trên nhiều thiết bị.'}</p>
-    <div class="panel pad">${L.neonUrl ? `
-      <div class="row"><span class="dot" id="neonDot"></span><span id="neonStatus" class="grow small"></span></div>
-      <div class="muted small" style="margin:6px 0 14px">Máy chủ: ${esc(neonHost(L.neonUrl))}</div>
-      <div class="btnrow"><button class="btn" id="neonSync">Đồng bộ ngay</button><button class="btn danger" id="neonOff">Ngắt kết nối</button></div>` : `
-      <label class="f"><span>Chuỗi kết nối</span>
-        <input class="inp" id="neonUrl" type="password" placeholder="postgresql://…@ep-….neon.tech/neondb?sslmode=require" autocomplete="off" spellcheck="false">
-        <div class="hint">Lấy trong Neon ở nút Connect của project. Chuỗi chỉ lưu trong trình duyệt máy này, không nằm trên GitHub. API key Claude không được gửi lên Neon.</div></label>
-      <div class="row"><button class="btn primary" id="neonOn">Kết nối</button><span id="neonMsg" class="small grow"></span></div>`}
-    </div>
-
-    <h2>Bot Telegram cho sổ thu chi</h2>
-    <p class="sub">Nhắn cho bot như nhắn tin (vd: <i>cà phê 30k</i>), khoản đó tự vào tab Thu chi. Bot dùng chung database Neon với app nên cần kết nối Neon ở trên.</p>
-    <a class="btn" href="https://github.com/JayGalahad1918/chi-tieu-gia-dinh/blob/main/bot/README.md" target="_blank" rel="noopener">Hướng dẫn cài bot</a>
-
-    <h2>Sao lưu</h2>
-    <p class="sub">${L.neonUrl ? 'Ngoài Neon, bạn vẫn có thể xuất file sao lưu để giữ thêm một bản riêng.' : 'Dữ liệu nằm trong trình duyệt này. Xuất file sao lưu định kỳ để đổi máy hay xoá dữ liệu trình duyệt không bị mất.'}</p>
-    <div class="btnrow">
-      <button class="btn" id="exportBtn">Xuất file sao lưu</button>
-      <button class="btn" id="importBtn">Nhập từ file</button>
-      <button class="btn danger" id="wipeBtn">Xoá hết dữ liệu</button>
-    </div>`;
+    <h2>Chi phí AI</h2>
+    <button class="tile" id="toCost"><span class="ico" style="background:var(--accent-soft)" aria-hidden="true">💵</span>
+      <div class="grow"><div class="t">Xem chi phí đọc ảnh</div><div class="meta">${costMonthText()}</div></div>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted)"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div></div>`;
 
   $$('[data-mem]', v).forEach(b => b.onclick = () => editMember(b.dataset.mem));
   $('#addMem').onclick = () => editMember(null);
@@ -1753,6 +1931,7 @@ function renderSettings(v) {
   $('#rate').onchange = e => { s.rate = Math.max(1, Number(e.target.value) || 26000); save(); };
   $('#resetPrices').onclick = () => { s.prices = Object.fromEntries(MODELS.map(m => [m.id, { in:m.in, out:m.out }])); save(); render(); toast('Đã về giá mặc định'); };
   $('#exportBtn').onclick = exportData;
+  $('#toCost').onclick = () => go('cost');
   const on = $('#neonOn');
   if (on) on.onclick = async () => {
     const msg = $('#neonMsg'); on.disabled = true; msg.style.color = ''; msg.textContent = 'Đang kết nối…';
@@ -1770,6 +1949,12 @@ function renderSettings(v) {
     if (!confirm(L.neonUrl ? 'Xoá toàn bộ thành viên, khoản chi và lịch sử, cả trên máy này lẫn trên Neon? Không hoàn tác được.' : 'Xoá toàn bộ thành viên, khoản chi và lịch sử? Không hoàn tác được.')) return;
     const key = S.settings.apiKey; S = blank(); S.settings.apiKey = key; save(); render(); toast('Đã xoá dữ liệu');
   };
+}
+function costMonthText() {
+  const now = curMonth();
+  const L2 = S.aiLog.filter(x => monthOfTs(x.t) === now);
+  const usdSum = L2.reduce((a, x) => a + costUSD(x.model, x.inTok, x.outTok), 0);
+  return `${monthLabel(now)}: ${L2.length} lần đọc, ${vnd(usdSum * S.settings.rate)}`;
 }
 function neonHost(u) { try { return new URL(u.replace(/^postgres(ql)?:/, 'http:')).hostname; } catch { return '?'; } }
 function editMember(id) {
@@ -1845,7 +2030,7 @@ function askMoveOld() {
   const nE = S.expenses.length, nR = S.recurring.filter(t => !t.to).length;
   openSheet('Chuyển dữ liệu đã nhập sang một tháng', `
     <p style="margin-top:0">Bản mới có ô <b>Tính vào tháng</b>, tách khỏi ngày trả. Bạn đang có ${nE} khoản phát sinh${nR ? ` và ${nR} khoản định kỳ` : ''}. Chuyển tất cả để tính cho tháng:</p>
-    <label class="f"><span>Tháng</span><input class="inp" type="month" name="month" value="2026-10"></label>
+    <label class="f"><span>Tháng</span>${monthSelect('name="month"', '2026-10')}</label>
     <p class="muted small">Ngày trả của từng khoản giữ nguyên. Khoản định kỳ sẽ bắt đầu tính từ tháng này, các chỉnh sửa riêng bạn đã làm cho tháng sau được chuyển về tháng này.</p>`,
     [
       { label:'Để nguyên' },
