@@ -298,11 +298,6 @@ input[type=date].inp,input[type=month].inp{min-width:0;appearance:none;-webkit-a
 .rrow.off{opacity:.5}
 .rrow.off b{text-decoration:line-through}
 .rrow .switch{margin-left:4px}
-.xfer .acts{display:flex;gap:6px;flex:none}
-.xfer .acts .iconbtn{width:36px;height:36px}
-.xfer .acts .iconbtn[aria-pressed="true"]{background:var(--pos-soft);color:var(--pos)}
-.xfer.done{opacity:.6}
-.xfer.done .txt b{text-decoration:line-through}
 @media (min-width:900px){
   body{padding-bottom:24px;padding-left:236px}
   .wrap{max-width:1160px;padding:0 32px}
@@ -641,7 +636,7 @@ const shortMoney = n => !n ? '–' : n >= 1e6 ? (Math.round(n / 1e5) / 10).toStr
 function stripValue(m) {
   if (UI.tab !== 'ledger') {
     // trước tháng đầu tiên có dữ liệu thì không tính khoản định kỳ, để dải tháng không toàn số giống nhau
-    const first = [...S.expenses.map(e => e.month), ...Object.keys(S.months).filter(k => Object.keys(S.months[k].rec || {}).length || S.months[k].paid)].sort()[0];
+    const first = [...S.expenses.map(e => e.month), ...Object.keys(S.months).filter(k => Object.keys(S.months[k].rec || {}).length)].sort()[0];
     if (!first || m < first) return 0;
     return computeMonth(m).total;
   }
@@ -765,8 +760,6 @@ function renderSummary(v) {
   const n = act.length || 1;
   const paidRows = rows.filter(r => r.paid > 0);
   const maxV = Math.max(1, ...rows.map(r => Math.max(r.paid, r.owe)));
-  const paidMap = monthData(m).paid || {};
-  const xkey = t => `${t.from.id}>${t.to.id}:${t.amt}`;
   v.innerHTML = `<div class="cols"><div class="col">
     <section class="hero">
       <div class="lbl">Tổng chi ${monthLabel(m).toLowerCase()}</div>
@@ -781,15 +774,11 @@ function renderSummary(v) {
 
     <h2>Ai chuyển cho ai</h2>
     ${transfers.length ? `<div class="list">${transfers.map(t => `
-      <div class="xfer ${paidMap[xkey(t)] ? 'done' : ''}">
+      <div class="xfer">
         ${avEl(t.from, 'lg')}
         <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         ${avEl(t.to, 'lg')}
-        <div class="txt"><b>${vnd(t.amt)}</b>${esc(t.from.name)} chuyển cho ${esc(t.to.name)}${paidMap[xkey(t)] ? ' · đã chuyển' : ''}</div>
-        <div class="acts">
-          <button class="iconbtn" data-xcopy="${t.amt}" aria-label="Chép số tiền ${num(t.amt)}" title="Chép số tiền"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
-          <button class="iconbtn" data-xpaid="${esc(xkey(t))}" aria-pressed="${!!paidMap[xkey(t)]}" aria-label="Đánh dấu đã chuyển" title="Đã chuyển"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-        </div>
+        <div class="txt"><b>${vnd(t.amt)}</b>${esc(t.from.name)} chuyển cho ${esc(t.to.name)}</div>
       </div>`).join('')}</div>`
     : `<div class="empty"><div class="big">${total ? '🤝' : '🌱'}</div>${total ? 'Mọi người đã chi ngang nhau, không ai nợ ai.' : 'Tháng này chưa có khoản chi nào.'}</div>`}
 
@@ -814,15 +803,6 @@ function renderSummary(v) {
     </div></div>`;
   v.querySelector('[data-go]').onclick = () => go('expenses');
   $('#copySum').onclick = () => copyText(summaryText(m));
-  $$('[data-xcopy]', v).forEach(b => b.onclick = async () => {
-    try { await navigator.clipboard.writeText(b.dataset.xcopy); toast('Đã chép ' + vnd(Number(b.dataset.xcopy))); }
-    catch { toast(vnd(Number(b.dataset.xcopy))); }
-  });
-  $$('[data-xpaid]', v).forEach(b => b.onclick = () => {
-    const md = monthData(m); md.paid ||= {};
-    if (md.paid[b.dataset.xpaid]) delete md.paid[b.dataset.xpaid]; else md.paid[b.dataset.xpaid] = Date.now();
-    save(); render();
-  });
   $$('.crow[data-exp]', v).forEach(b => b.onclick = () => editExpense(b.dataset.exp));
   $$('.crow[data-rec]', v).forEach(b => b.onclick = () => editRec(b.dataset.rec));
   $$('[data-dsort]', v).forEach(b => b.onclick = () => { S.settings.detailSort = b.dataset.dsort; save(); render(); });
