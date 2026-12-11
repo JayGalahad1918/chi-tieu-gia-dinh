@@ -473,15 +473,14 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55);backdrop-filter:blur(2px)}
   .bcol.c3{grid-column:1/-1}
 }
 @media (min-width:1180px){
-  .bento{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr)}
   .bcol.c3{grid-column:auto}
 }
 /* Màn hình đủ cao: Tổng kết vừa một màn, danh sách chi tiết cuộn bên trong */
-@media (min-width:1180px) and (min-height:720px){
-  .bento{height:calc(100vh - 60px - 76px - 24px);min-height:560px}
-  .bcol{height:100%}
-  .bcol .grow-card{flex:1;min-height:0;display:flex;flex-direction:column}
-  .bcol .grow-card .scroller{flex:1;min-height:0;overflow-y:auto;margin-right:-6px;padding-right:6px}
+@media (min-width:1180px){
+  .bento.fit .bcol{height:100%}
+  .bento.fit .bcol .grow-card{flex:1;min-height:0;display:flex;flex-direction:column}
+  .bento.fit .bcol .grow-card .scroller{flex:1;min-height:0;overflow-y:auto}
   .scroller::-webkit-scrollbar{width:5px}
   .scroller::-webkit-scrollbar-thumb{background:rgba(148,163,184,.35);border-radius:99px}
 }
@@ -503,6 +502,31 @@ dialog.sheet::backdrop{background:rgba(2,6,23,.55);backdrop-filter:blur(2px)}
 @media (min-width:900px){
   .cols > .col + .col > h2:first-child,.cols > .col + .col > .dhead:first-child{margin-top:14px}
 }
+
+/* chi tiết khoản chi: mỗi khoản một dòng, tự co cho vừa một màn */
+.drow{padding:6px 8px;gap:10px}
+.drow .ico{width:28px;height:28px;border-radius:8px;font-size:14px}
+.drow .grow{display:flex;align-items:baseline;gap:8px;min-width:0}
+.drow .cn{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;font-weight:600}
+.drow .cm{flex:0 1 auto;min-width:0;margin:0;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.drow .cm .dot{width:7px;height:7px}
+.dlist{gap:8px}
+.dgrp > .gh{padding:2px 8px 2px}
+@media (max-width:520px){.drow .grow{flex-direction:column;gap:1px;align-items:flex-start}.drow .cn,.drow .cm{max-width:100%}}
+.card.dense .minis{margin-bottom:8px}
+.card.dense .mini{padding:6px 10px}
+.card.dense .drow{padding:3px 6px}
+.card.dense .drow .ico{display:none}
+.card.dense .dlist{gap:4px}
+.card.cols2 .dlist{display:block;columns:2;column-gap:18px}
+.card.cols2 .dgrp{break-inside:avoid;margin-bottom:6px}
+.card.cols2 .drow .cm .ellipsis{display:none}
+.card.cols2 .drow{gap:6px}
+.card.tiny .drow .cn,.card.tiny .drow b{font-size:12.5px}
+.card.tiny .drow .cm{font-size:10.5px}
+.card.tiny .drow{padding:2px 6px}
+.card.bare .minis,.card.bare .search{display:none}
+.bento.fit #dScroll{overflow:hidden!important}
 </style>
 </head>
 <body>
@@ -1085,8 +1109,8 @@ function paintDetail(m) {
     const mem = memberById(x.payerId);
     const when = x.kind === 'rec' ? (x.day ? `định kỳ, ngày ${x.day}` : 'định kỳ') : (x.date ? fmtDate(x.date) : '');
     return `<button class="drow" data-${x.kind}="${x.id}">${icoEl(x.name)}
-      <div class="grow"><div class="cn ellipsis">${esc(x.name)}</div>
-        <div class="cm"><span class="dot" style="width:7px;height:7px;background:${esc(mem ? mem.color : 'var(--line)')}"></span><span class="ellipsis">${esc(nameOf(x.payerId))}${when ? ' · ' + esc(when) : ''}${esc(split(x.parts))}</span></div></div>
+      <div class="grow"><span class="cn">${esc(x.name)}</span>
+        <span class="cm"><span class="dot" style="background:${esc(mem ? mem.color : 'var(--line)')}"></span><span class="ellipsis">${esc(nameOf(x.payerId))}${when ? ' · ' + esc(when) : ''}${esc(split(x.parts))}</span></span></div>
       <b>${vnd(x.amount)}</b></button>`;
   };
   const sumOf = L => L.reduce((a, x) => a + x.amount, 0);
@@ -1106,7 +1130,35 @@ function paintDetail(m) {
   box.innerHTML = `<div class="dlist">${html}</div><div class="dtotal"><span>Tổng${UI.fm || q ? ' (đang lọc)' : ''}</span><span>${vnd(sumOf(items))}</span></div>`;
   $$('[data-exp]', box).forEach(b => b.onclick = () => editExpense(b.dataset.exp));
   $$('[data-rec]', box).forEach(b => b.onclick = () => editRec(b.dataset.rec));
+  fitDetail();
 }
+/** Danh sách chi tiết phải hiện đủ trong một màn (để chụp màn hình): nếu tràn thì thu gọn dần,
+    rồi chia 2 cột, rồi chữ nhỏ hơn. Chỉ áp dụng khi Tổng kết đang vừa một màn (máy tính). */
+function fitDetail() {
+  const box = $('#dScroll'); if (!box) return;
+  const card = box.closest('.card'), bento = box.closest('.bento');
+  const fit = matchMedia('(min-width:1180px) and (min-height:640px)').matches;
+  bento.classList.toggle('fit', fit);
+  bento.style.height = '';
+  card.classList.remove('dense', 'cols2', 'tiny', 'bare');
+  if (!fit) return;   // điện thoại, màn hẹp: danh sách hiện hết, không cuộn bên trong
+  // bento cao đúng phần còn lại của màn hình
+  const top = bento.getBoundingClientRect().top + window.scrollY;
+  let h = Math.max(480, window.innerHeight - top - 16);
+  bento.style.height = h + 'px';
+  const over = document.documentElement.scrollHeight - window.innerHeight;   // phần đệm dưới trang
+  if (over > 0 && h - over >= 480) { h -= over; bento.style.height = h + 'px'; }
+  const bare = UI.q ? '' : ' bare';   // đang tìm thì giữ ô tìm kiếm
+  const steps = ['', 'dense', 'dense' + bare, 'dense cols2' + bare, 'dense cols2 tiny' + bare];
+  for (const st of steps) {
+    card.classList.remove('dense', 'cols2', 'tiny', 'bare');
+    if (st.trim()) card.classList.add(...st.trim().split(' '));
+    if (box.scrollHeight <= box.clientHeight + 1) return;
+  }
+  bento.style.height = '';   // nhiều quá thì để trang dài ra, vẫn không có thanh cuộn bên trong
+  bento.classList.remove('fit');
+}
+window.addEventListener('resize', () => { clearTimeout(fitDetail._t); fitDetail._t = setTimeout(() => { if (UI.tab === 'summary') fitDetail(); }, 120); });
 function summaryText(m) {
   const { total, rows, transfers } = computeMonth(m);
   const lines = [`Chi tiêu ${monthLabel(m).toLowerCase()}`, `Tổng: ${vnd(total)} (${activeMembers(m).length} người)`, ''];
